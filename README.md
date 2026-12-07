@@ -1,7 +1,8 @@
 # Tanzeel Aftab — Data Analyst Portfolio
 
-A responsive React/Vite portfolio built around three detailed case studies:
+A responsive React/Vite portfolio built around four detailed case studies:
 
+- Fraud Risk Engine
 - Supply Chain Intelligence & Demand Optimization
 - Customer Churn Early-Warning System
 - TR-InsightForge
