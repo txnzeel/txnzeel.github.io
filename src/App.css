@@ -147,3 +147,5 @@
 .case-disclaimer p{margin:0;font:400 10px/1.7 DM Mono;letter-spacing:.02em}
 @media(max-width:950px){.project-grid{grid-template-columns:1fr}.case-disclaimer{margin:22px 24px 0}}
 @media(max-width:620px){.gallery-thumbs{display:flex}.case-disclaimer{margin:18px 22px 0;padding:15px 16px}}
+.project-signal b{line-height:1}.project-signal span{display:block;max-width:76%;margin-top:6px;text-align:center;line-height:1.35}
+@media(max-width:620px){.project-signal{width:140px;height:140px}.project-signal b{font-size:30px}.project-signal span{font-size:8.5px;letter-spacing:.06em}}
