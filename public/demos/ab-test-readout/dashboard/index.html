@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email A/B test readout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#191919;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 28px;background:#fff;border-bottom:1px solid #e7e7e7;position:sticky;top:0;z-index:2}
+.brand b{display:block;font-size:17px}.brand span{color:#666;font-size:12.5px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:7px 14px;border-radius:8px;color:#444;text-decoration:none;font-weight:600;font-size:13px}
+nav a:hover{background:#f0f2f5}nav a.on{background:#191919;color:#fff}
+main{padding:18px 28px 8px;max-width:1600px;margin:0 auto}
+.decision{display:flex;gap:16px;align-items:center;background:#191919;color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:14px}
+.decision span{font-size:11px;letter-spacing:.12em;font-weight:700;color:#9fc6f3;white-space:nowrap}.decision p{margin:0;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid #e7e7e7;border-radius:12px;padding:12px 16px}
+.tile b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.tile span{display:block;color:#444;font-size:13px}.tile small{color:#777;font-size:12px}
+.tiles.small{margin:10px 0 0}.tiles.small .tile{padding:9px 12px}.tiles.small b{font-size:20px}
+.grid{display:grid;gap:14px}.grid.two{grid-template-columns:1fr 1fr}.grid.two.wide-left{grid-template-columns:1.25fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}.span2{grid-column:span 2}
+.card{background:#fff;border:1px solid #e7e7e7;border-radius:12px;padding:14px 18px;min-width:0}
+.card h3{margin:0;font-size:15px}.card h3.gap{margin-top:14px}.sub{margin:2px 0 10px;color:#666;font-size:12.5px}
+.card img{width:100%;max-height:560px;object-fit:contain;display:block;margin:8px auto 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:11.5px;color:#666;font-weight:600;border-bottom:1px solid #e7e7e7;padding:5px 8px 5px 0}
+td{padding:6px 8px 6px 0;border-bottom:1px solid #f0f0f0;vertical-align:top}td b{display:block}td em{display:block;font-style:normal;color:#777;font-size:11.5px}
+table.compact td{padding:4px 8px 4px 0;font-size:13px}table.num td:not(:first-child),table.num th:not(:first-child){text-align:right}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.dot.blue{background:#257de0}.dot.orange{background:#f47230}
+b.yes{color:#191919}b.no{color:#888;font-weight:400}.neg{color:#888}
+.checks{list-style:none;margin:0;padding:0}.checks li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f0f0f0}
+.checks i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.checks i.ok{background:#e5f6ef;color:#0b7a52}.checks i.note{background:#eef3fb;color:#257de0}.checks b{display:block}.checks span{color:#666;font-size:12.5px}
+.callout{margin-top:10px;background:#f4f8fd;border-left:3px solid #257de0;padding:9px 12px;border-radius:6px;font-size:13px}
+.foot{color:#555;font-size:12.5px;margin:10px 0 0}
+footer{padding:10px 28px 18px;color:#777;font-size:12px;text-align:center}footer a{color:#257de0}code{font-size:12px}
+@media (max-width:900px){.tiles,.grid.two,.grid.two.wide-left,.grid.three{grid-template-columns:1fr}.span2{grid-column:auto}header{flex-direction:column;align-items:flex-start}.decision{flex-direction:column;align-items:flex-start}}
+</style></head>
+<body>
+<header><div class="brand"><b>Email A/B test readout</b><span>Hillstrom E-Mail Analytics Challenge · public data · 2008 · US$</span></div>
+<nav><a href="#overview" data-view="overview">Overview</a><a href="#segments" data-view="segments">Segments</a><a href="#targeting" data-view="targeting">Targeting</a><a href="#profit" data-view="profit">Profit</a><a href="#power" data-view="power">Power & next test</a></nav></header>
+<main><div class="view" id="view-overview">
+<div class="decision"><span>DECISION</span><p>Send the <b>men's email to everyone</b>. Keep the women's email away from men's-only buyers. Don't build a targeting model yet.</p></div>
+<div class="tiles">
+  <div class="tile"><b>64,000</b><span>customers randomised</span><small>3 groups · 2 weeks</small></div>
+  <div class="tile"><b>+$0.77</b><span>spend per customer, men's email</span><small>95% CI $0.49–$1.05</small></div>
+  <div class="tile"><b>+7.7 pts</b><span>visits, men's email</span><small>baseline 10.6%</small></div>
+  <div class="tile"><b>+$0.35</b><span>men's vs women's email</span><small>spend per customer · Holm p 0.030</small></div>
+</div>
+<div class="grid two">
+  <section class="card"><h3>Effect of each email vs no email</h3><p class="sub">Absolute change, 95% interval underneath</p>
+    <table class="effects"><thead><tr><th>Group</th><th>Visits</th><th>Conversion</th><th>Spend per customer</th><th>Holm p (spend)</th></tr></thead><tbody><tr><td>No email (baseline)</td><td>10.6%</td><td>0.57%</td><td>$0.65</td><td>–</td></tr><tr><td><i class="dot blue"></i>Men's email</td><td><b>+7.7 pts</b><em>7.00 to 8.32</em></td><td><b>+0.7 pts</b><em>0.50 to 0.86</em></td><td><b>+$0.77</b><em>$0.49 to $1.05</em></td><td><0.001</td></tr><tr><td><i class="dot orange"></i>Women's email</td><td><b>+4.5 pts</b><em>3.89 to 5.16</em></td><td><b>+0.3 pts</b><em>0.15 to 0.47</em></td><td><b>+$0.42</b><em>$0.17 to $0.68</em></td><td>0.002</td></tr></tbody></table>
+    <img src="../img/effects.png" alt="Effects of each email with 95% intervals">
+  </section>
+  <section class="card"><h3>Can the test be trusted?</h3><p class="sub">Checked before reading any result</p>
+    <ul class="checks">
+      <li><i class="ok">✓</i><div><b>Group sizes as planned</b><span>21,306 / 21,307 / 21,387 · SRM p = 0.90</span></div></li>
+      <li><i class="ok">✓</i><div><b>Groups balanced before the test</b><span>Largest standardised difference 0.014 (threshold 0.1)</span></div></li>
+      <li><i class="ok">✓</i><div><b>13 of 13 data rules pass</b><span>e.g. no spend without a purchase, no purchase without a visit</span></div></li>
+      <li><i class="ok">✓</i><div><b>Corrected for multiple tests</b><span>Holm on 7 main tests, Benjamini-Hochberg on 20 segment tests</span></div></li>
+      <li><i class="ok">✓</i><div><b>SQL matches Python</b><span>DuckDB queries reproduce every lift to 12 decimal places</span></div></li>
+      <li><i class="note">i</i><div><b>6,562 duplicate rows kept</b><span>No customer ID; identical rows are expected when most outcomes are zero</span></div></li>
+    </ul>
+  </section>
+</div></div><div class="view" id="view-segments">
+<div class="grid two wide-left">
+  <section class="card"><h3>Visit lift by purchase history</h3><p class="sub">Percentage points vs no email, 95% interval</p>
+    <img src="../img/visit_by_purchase_history.png" alt="Visit lift by purchase history">
+    <div class="callout"><b>Read this:</b> the women's email lifts visits by only +1.1 pts among men's-only buyers, against +7.4 among women's-only buyers. The men's email works for every group.</div>
+  </section>
+  <section class="card"><h3>Does the effect differ by segment?</h3><p class="sub">Interaction tests, 10 smallest of 20, Benjamini-Hochberg corrected</p>
+    <table class="compact"><thead><tr><th>Email</th><th>Segment</th><th>Outcome</th><th>Raw p</th><th>Corrected p</th></tr></thead><tbody><tr><td>Women's email</td><td>Purchase history</td><td>Visit</td><td><0.001</td><td><b class="yes"><0.001</b></td></tr><tr><td>Men's email</td><td>Purchase history</td><td>Visit</td><td><0.001</td><td><b class="yes"><0.001</b></td></tr><tr><td>Women's email</td><td>New customer</td><td>Spend</td><td>0.018</td><td><b class="no">0.118</b></td></tr><tr><td>Women's email</td><td>Past-year spend band</td><td>Spend</td><td>0.042</td><td><b class="no">0.208</b></td></tr><tr><td>Men's email</td><td>Purchase history</td><td>Spend</td><td>0.228</td><td><b class="no">0.415</b></td></tr><tr><td>Men's email</td><td>New customer</td><td>Spend</td><td>0.189</td><td><b class="no">0.415</b></td></tr><tr><td>Men's email</td><td>Past-year spend band</td><td>Visit</td><td>0.146</td><td><b class="no">0.415</b></td></tr><tr><td>Women's email</td><td>New customer</td><td>Visit</td><td>0.111</td><td><b class="no">0.415</b></td></tr><tr><td>Women's email</td><td>Area type</td><td>Visit</td><td>0.163</td><td><b class="no">0.415</b></td></tr><tr><td>Women's email</td><td>Area type</td><td>Spend</td><td>0.215</td><td><b class="no">0.415</b></td></tr></tbody></table>
+    <p class="foot">Only <b>purchase history × visits</b> survives correction. No spend difference between segments survives, so none is claimed.</p>
+  </section>
+</div></div><div class="view" id="view-targeting">
+<div class="grid two wide-left">
+  <section class="card"><h3>Who to email first, if the budget is capped</h3><p class="sub">T-learner uplift model (gradient boosting) scored on a held-out half</p>
+    <img src="../img/uplift_curve.png" alt="Uplift curve">
+  </section>
+  <section class="card"><h3>At a 30% email budget</h3><p class="sub">Extra visits per 100 customers, held-out half</p>
+    <table class="compact"><thead><tr><th>Email</th><th>Model</th><th>Simple rule</th><th>Random</th><th>Model − rule</th></tr></thead><tbody><tr><td>Men's email</td><td>2.70</td><td>2.83</td><td>1.87</td><td>-0.17<em>-0.78 to +0.35</em></td></tr><tr><td>Women's email</td><td>2.20</td><td>2.15</td><td>1.82</td><td>0.00<em>-0.54 to +0.56</em></td></tr></tbody></table>
+    <h3 class="gap">Whole-file policies</h3><p class="sub">Spend per customer on the held-out half (inverse-propensity weighted)</p>
+    <table class="compact"><thead><tr><th>Policy</th><th>Spend</th><th>95% interval</th><th>Emailed</th></tr></thead><tbody><tr><td>No email</td><td>$0.63</td><td>$0.42–$0.86</td><td>0%</td></tr><tr><td>Men's email to everyone</td><td>$1.37</td><td>$1.05–$1.72</td><td>100%</td></tr><tr><td>Women's email to everyone</td><td>$1.06</td><td>$0.77–$1.35</td><td>100%</td></tr><tr><td>Best email per customer type</td><td>$1.31</td><td>$0.99–$1.71</td><td>100%</td></tr></tbody></table>
+    <p class="foot">Choosing the best email per customer type: -$0.06 vs men's email for everyone (-$0.30 to +$0.17). <b>No gain, so keep it simple.</b></p>
+  </section>
+</div></div><div class="view" id="view-profit">
+<div class="grid two">
+  <section class="card"><h3>Chance the men's email makes a profit</h3><p class="sub">4,000 bootstrap draws of the spend effect, across assumed margins and email costs</p>
+    <img src="../img/profit_chance.png" alt="Chance of profit heat map">
+  </section>
+  <section class="card"><h3>Expected profit per 1,000 emails</h3><p class="sub">Rows: gross margin · columns: cost per email (US$)</p>
+    <table class="compact num"><thead><tr><th>Margin</th><th>$0.00</th><th>$0.05</th><th>$0.10</th><th>$0.15</th><th>$0.20</th><th>$0.30</th></tr></thead><tbody><tr><td>20%</td><td>$154</td><td>$104</td><td>$54</td><td>$4</td><td><span class='neg'>−$46</span></td><td><span class='neg'>−$146</span></td></tr><tr><td>30%</td><td>$231</td><td>$181</td><td>$131</td><td>$81</td><td>$31</td><td><span class='neg'>−$69</span></td></tr><tr><td>40%</td><td>$308</td><td>$258</td><td>$208</td><td>$158</td><td>$108</td><td>$8</td></tr><tr><td>50%</td><td>$386</td><td>$336</td><td>$286</td><td>$236</td><td>$186</td><td>$86</td></tr></tbody></table>
+    <div class="callout"><b>Rule of thumb:</b> send while cost per email is below about $0.77 × margin. At a 30% margin, that's about $0.23 per email.</div>
+    <p class="foot">Margin and email cost are not in the data, so they are shown as ranges rather than assumed.</p>
+  </section>
+</div></div><div class="view" id="view-power">
+<div class="grid three">
+  <section class="card"><h3>What this test could detect</h3><p class="sub">Smallest change at 80% power, 5% two-sided</p>
+    <table class="compact"><thead><tr><th>Metric</th><th>Per group</th><th>Detectable change</th><th>of baseline</th></tr></thead><tbody><tr><td>Visit</td><td>21,306</td><td>0.84 pts</td><td>8%</td></tr><tr><td>Conversion</td><td>21,306</td><td>0.20 pts</td><td>36%</td></tr><tr><td>Spend</td><td>21,306</td><td>$0.31</td><td>48%</td></tr></tbody></table>
+    <h3 class="gap">CUPED &amp; regression adjustment</h3><p class="sub">How much narrower the 95% interval became</p>
+    <table class="compact"><thead><tr><th>Email</th><th>Metric</th><th>r with history</th><th>CUPED</th><th>Regression</th></tr></thead><tbody><tr><td>Men's email</td><td>Visit</td><td>0.067</td><td>0.22%</td><td>1.48%</td></tr><tr><td>Men's email</td><td>Spend</td><td>0.021</td><td>0.02%</td><td>0.13%</td></tr><tr><td>Women's email</td><td>Visit</td><td>0.063</td><td>0.20%</td><td>1.44%</td></tr><tr><td>Women's email</td><td>Spend</td><td>0.020</td><td>0.02%</td><td>0.09%</td></tr></tbody></table>
+    <p class="foot">Past-year spend barely predicts two-week outcomes, so adjustment barely helps.</p>
+  </section>
+  <section class="card span2"><h3>Sizing the next test: men's-only buyers, women's email vs none</h3><p class="sub">Formula vs simulation on real, heavy-tailed spend</p>
+    <img src="../img/power_spend.png" alt="Simulated power curve">
+    <div class="tiles small">
+      <div class="tile"><b>31,619</b><span>per group, spend formula</span></div>
+      <div class="tile"><b>66.5%</b><span>simulated power at 32,000 per group</span></div>
+      <div class="tile"><b>11,493</b><span>per group, visit metric</span><small>chosen as primary</small></div>
+      <div class="tile"><b>28,818</b><span>men's-only buyers in the file</span></div>
+    </div>
+  </section>
+</div></div></main>
+<footer>Every number is generated from <code>outputs/results.json</code> by <code>python run.py</code> · <a href="https://github.com/txnzeel/hillstrom-ab-test">github.com/txnzeel/hillstrom-ab-test</a></footer>
+<script>
+function show(){const v=(location.hash||"#overview").slice(1);document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!=="view-"+v);
+document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===v));}
+addEventListener("hashchange",show);show();
+</script></body></html>
