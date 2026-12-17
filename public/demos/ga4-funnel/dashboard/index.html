@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>E-commerce funnel readout</title>
+<style>
+:root{--bg:#0d1117;--card:#151a24;--card2:#1a2130;--line:#232b3a;--ink:#e8ebf1;--ink2:#9aa3b2;--ink3:#6f7889;
+--blue:#338ced;--orange:#e76624;--aqua:#00a888}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 "Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;
+background:radial-gradient(1200px 500px at 85% -10%,rgba(51,140,237,.16),transparent 60%),
+radial-gradient(900px 400px at -10% 10%,rgba(0,168,136,.10),transparent 60%),var(--bg);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 32px;position:sticky;top:0;z-index:2;
+background:rgba(13,17,23,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.brand:before{content:"";width:34px;height:34px;border-radius:10px;flex:none;
+background:linear-gradient(160deg,#84b9f3 0 30%,#338ced 30% 60%,#1757ac 60%);clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)}
+.brand b{display:block;font-size:17px;letter-spacing:.01em}.brand span{color:var(--ink2);font-size:12.5px}
+nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+nav a{padding:7px 14px;border-radius:9px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:13px;transition:.15s}
+nav a:hover{color:var(--ink);background:var(--card2)}nav a.on{background:linear-gradient(135deg,#338ced,#1b64be);color:#fff;box-shadow:0 4px 14px rgba(51,140,237,.35)}
+main{padding:22px 32px 8px;max-width:1600px;margin:0 auto}
+.decision{display:flex;gap:18px;align-items:center;border-radius:14px;padding:14px 20px;margin-bottom:16px;
+background:linear-gradient(100deg,rgba(51,140,237,.22),rgba(0,168,136,.12) 60%,rgba(21,26,36,.6));border:1px solid rgba(51,140,237,.45)}
+.decision span{font-size:11px;letter-spacing:.14em;font-weight:800;color:#0d1117;background:var(--blue);padding:4px 9px;border-radius:6px;white-space:nowrap}
+.decision p{margin:0;font-size:15px}.decision b{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--blue)}
+.tile:nth-child(2):before{background:var(--aqua)}.tile:nth-child(3):before{background:var(--orange)}.tile:nth-child(4):before{background:linear-gradient(90deg,var(--blue),var(--aqua))}
+.tile b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tile span{display:block;color:var(--ink);font-size:13px;margin-top:2px}.tile small{color:var(--ink3);font-size:12px}
+.grid{display:grid;gap:16px;margin-bottom:16px}.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid.two.wide-left{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;min-width:0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0;font-size:15px}.card h3.gap{margin-top:16px}.sub{margin:2px 0 10px;color:var(--ink2);font-size:12.5px}
+.card img{width:100%;max-height:560px;object-fit:contain;display:block;margin:8px auto 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:700;border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
+td{padding:7px 8px 7px 0;border-bottom:1px solid #1d2432;vertical-align:top}tbody tr:hover td{background:rgba(51,140,237,.06)}
+td b{display:block}td em{display:block;font-style:normal;color:var(--ink3);font-size:11.5px}
+table.compact td{padding:5px 8px 5px 0;font-size:13px}table.num td:not(:first-child),table.num th:not(:first-child){text-align:right}
+.checks,.plan,.how{list-style:none;margin:0;padding:0}.checks li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #1d2432}
+.checks i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.checks i.ok{background:rgba(10,172,35,.16);color:#3fd05a}.checks i.note{background:rgba(51,140,237,.16);color:#84b9f3}
+.checks b{display:block}.checks span{color:var(--ink2);font-size:12.5px}
+.plan li{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:9px 0;border-bottom:1px solid #1d2432}
+.plan b{color:#84b9f3;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.plan span{color:var(--ink)}.plan span b{display:inline;color:#fff;font-size:inherit;letter-spacing:0;text-transform:none}
+.how{margin-top:12px}.how li{padding:3px 0 3px 16px;position:relative;color:var(--ink2);font-size:13px}
+.how li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:2px;background:var(--aqua)}
+.callout{margin-top:12px;background:rgba(51,140,237,.09);border:1px solid rgba(51,140,237,.25);border-left:3px solid var(--blue);padding:10px 14px;border-radius:8px;font-size:13px}
+.callout b{color:#84b9f3}
+.foot{color:var(--ink2);font-size:12.5px;margin:10px 0 0}
+footer{padding:12px 32px 22px;color:var(--ink3);font-size:12px;text-align:center}footer a{color:#84b9f3}
+code{font-size:12px;background:var(--card2);padding:1px 5px;border-radius:4px;color:var(--ink)}
+@media (max-width:900px){.tiles,.grid.two,.grid.two.wide-left{grid-template-columns:minmax(0,1fr)}header{flex-direction:column;align-items:stretch;position:static;padding:14px 16px}
+.brand{align-items:flex-start}.brand>div{min-width:0}nav{flex-wrap:nowrap;overflow-x:auto}nav a{white-space:nowrap}
+.card{overflow-x:auto;padding:14px}.tile b{font-size:24px}
+main{padding:16px}.decision{flex-direction:column;align-items:flex-start}.plan li{grid-template-columns:1fr;gap:2px}}
+</style></head>
+<body>
+<header><div class="brand"><div><b>E-commerce funnel readout</b><span>Google Merchandise Store · GA4 obfuscated sample (public BigQuery data) · 2020-11-26 to 2021-01-25 · US$</span></div></div>
+<nav><a href="#overview" data-view="overview">Overview</a><a href="#dropoff" data-view="dropoff">Drop-off</a><a href="#opportunity" data-view="opportunity">Opportunity</a><a href="#cohorts" data-view="cohorts">Cohorts</a><a href="#test" data-view="test">Next test</a><a href="#quality" data-view="quality">Data quality</a></nav></header>
+<main><div class="view" id="view-overview">
+<div class="decision"><span>DECISION</span><p>Work on the <b>product page first</b>: test one change aimed at view → add to cart, sized to detect +7.5% in 4 weeks. Don't build a mobile-only fix. Check why backpack pages almost never lead to a cart.</p></div>
+<div class="tiles">
+  <div class="tile"><b>191,947</b><span>users in the clean window</span><small>61 days · 2020-11-26 to 2021-01-25</small></div>
+  <div class="tile"><b>1.63%</b><span>of users bought</span><small>3,124 purchasers · 95% CI 1.57–1.69%</small></div>
+  <div class="tile"><b>27.6%</b><span>of product viewers add to cart</span><small>77% of everyone lost after a product view</small></div>
+  <div class="tile"><b>$4,907–$10,502</b><span>if view → cart rose 5%</span><small>2.0%–4.3% of window revenue (sample US$)</small></div>
+</div>
+<div class="grid two wide-left">
+  <section class="card"><h3>The purchase funnel</h3><p class="sub">Nested: a user counts at a step only if they also reached every earlier step</p>
+    <img src="../img/funnel.png" alt="Funnel: users at each step and step conversion">
+  </section>
+  <section class="card"><h3>Step by step</h3><p class="sub">Conversion from the step before, 95% Wilson interval</p>
+    <table class="num"><thead><tr><th>Step</th><th>Users</th><th>Conversion</th><th>Lost here</th></tr></thead><tbody><tr><td>Viewed a product</td><td>40,909</td><td><b>21.3%</b><em>21.1–21.5%</em></td><td>151,038</td></tr><tr><td>Added to cart</td><td>11,286</td><td><b>27.6%</b><em>27.2–28.0%</em></td><td>29,623</td></tr><tr><td>Started checkout</td><td>4,985</td><td><b>44.2%</b><em>43.3–45.1%</em></td><td>6,301</td></tr><tr><td>Added payment</td><td>3,219</td><td><b>64.6%</b><em>63.2–65.9%</em></td><td>1,766</td></tr><tr><td>Purchased</td><td>2,588</td><td><b>80.4%</b><em>79.0–81.7%</em></td><td>631</td></tr></tbody></table>
+    <p class="foot">536 of 3,124 purchasers (17%) skipped a logged step, usually because the store logs shipping before checkout. They count as purchasers but not in the nested funnel.</p>
+  </section>
+</div></div><div class="view" id="view-dropoff">
+<div class="grid two">
+  <section class="card"><h3>Device: mobile vs desktop</h3><p class="sub">Difference in each step's conversion, 95% Newcombe interval</p>
+    <img src="../img/device_gap.png" alt="Mobile minus desktop by step">
+    <div class="callout"><b>Read this:</b> desktop is 58% of users and mobile 40%. No later step has a gap we can tell from zero, so a mobile-only redesign isn't supported by this data.</div>
+  </section>
+  <section class="card"><h3>Channel, checked within new users</h3><p class="sub">Product viewers who add to cart, 95% Wilson interval</p>
+    <img src="../img/channel_new_users.png" alt="View to cart by channel, new users">
+    <p class="foot">Returning users add to cart +14.3 pts more often (12.8 to 15.9). "Unknown (data deleted)" is 63% new users against 93–99% elsewhere, so channel totals mix two different kinds of user. Paid search vs organic, new users: -2.6 pts (-4.6 to -0.4).</p>
+  </section>
+</div>
+<div class="grid two wide-left">
+  <section class="card"><h3>Which products get added?</h3><p class="sub">Sessions that viewed a category and added an item from it</p>
+    <img src="../img/category.png" alt="Add-to-cart rate by product category">
+  </section>
+  <section class="card"><h3>New vs returning users</h3><p class="sub">Step conversion; last column is all users who bought</p>
+    <table class="compact num"><thead><tr><th>Users</th><th>n</th><th>View</th><th>Cart</th><th>Checkout</th><th>Payment</th><th>Buy</th><th>Bought</th></tr></thead><tbody><tr><td>New</td><td>183,284</td><td>20.0%</td><td>26.1%</td><td>42.7%</td><td>60.1%</td><td>79.5%</td><td>1.29%</td></tr><tr><td>Returning</td><td>8,663</td><td>49.4%</td><td>40.4%</td><td>52.4%</td><td>84.5%</td><td>83.4%</td><td>8.80%</td></tr></tbody></table>
+    <h3 class="gap">Channel totals</h3><p class="sub">First-touch medium, as GA4 exports it</p>
+    <table class="compact num"><thead><tr><th>Channel</th><th>Users</th><th>New</th><th>View → cart</th><th>Bought</th></tr></thead><tbody><tr><td>Organic search</td><td>70,077</td><td>97%</td><td>25.6%</td><td>1.26%</td></tr><tr><td>Direct</td><td>45,191</td><td>96%</td><td>27.9%</td><td>1.56%</td></tr><tr><td>Other (hidden by Google)</td><td>31,732</td><td>98%</td><td>24.5%</td><td>1.10%</td></tr><tr><td>Referral</td><td>30,273</td><td>92%</td><td>30.2%</td><td>2.26%</td></tr><tr><td>Paid search</td><td>9,479</td><td>99%</td><td>22.8%</td><td>1.14%</td></tr><tr><td>Unknown (data deleted)</td><td>5,195</td><td>63%</td><td>40.9%</td><td>7.53%</td></tr></tbody></table>
+    <div class="callout"><b>Lead to check:</b> backpacks get 324 viewing sessions but only 16 add one to the cart (4.9%, interval 3.1–7.9%), against 65% for hats. Price, stock or a broken button would each explain it; the data can't say which.</div>
+  </section>
+</div></div><div class="view" id="view-opportunity">
+<section class="card" style="margin-bottom:16px"><h3>Where the room is, and what it's worth</h3><p class="sub">Left: users lost per step · right: extra revenue range for each lift, with the assumptions below</p>
+  <img style="max-height:330px" src="../img/opportunity.png" alt="Users lost per step and value of a view-to-cart lift">
+</section>
+<div class="grid two">
+  <section class="card"><h3>What a better product page is worth</h3><p class="sub">Relative lift in view → cart, over the 61-day window, in this sample's US$</p>
+    <table class="num"><thead><tr><th>Lift</th><th>Extra cart users</th><th>Extra buyers</th><th>Extra revenue</th><th>of window revenue</th></tr></thead><tbody><tr><td>+2%</td><td>226</td><td>25–54</td><td>$1,963–$4,201</td><td>0.8%–1.7%</td></tr><tr><td>+5%</td><td>564</td><td>63–134</td><td>$4,907–$10,502</td><td>2.0%–4.3%</td></tr><tr><td>+10%</td><td>1,129</td><td>125–268</td><td>$9,815–$21,004</td><td>4.0%–8.6%</td></tr></tbody></table>
+    <ul class="how">
+      <li>40,909 product viewers; 27.6% add to cart today.</li>
+      <li>Cart → purchase is 22.9% (interval 22.2–23.7%). Low end uses the interval's low end, high end its high end.</li>
+      <li>Shoppers nudged into the cart are probably less keen, so they are assumed to buy at 50% (low) to 100% (high) of today's rate.</li>
+      <li>Revenue per purchaser: $78.47.</li>
+    </ul>
+    <p class="foot">The data is an obfuscated sample, so dollar figures are illustrative. The relative change is the part that would carry over to a real store.</p>
+  </section>
+  <section class="card"><h3>Why view → cart and not another step?</h3><p class="sub">Users lost at each step after a product view</p>
+    <table class="num"><thead><tr><th>Step</th><th>Conversion</th><th>Users lost</th></tr></thead><tbody><tr><td>Added to cart</td><td>27.6%</td><td>29,623</td></tr><tr><td>Started checkout</td><td>44.2%</td><td>6,301</td></tr><tr><td>Added payment</td><td>64.6%</td><td>1,766</td></tr><tr><td>Purchased</td><td>80.4%</td><td>631</td></tr></tbody></table>
+    <div class="callout"><b>The funnel multiplies.</b> A 5% relative lift at any step gives the same 5% more buyers, if the other steps hold. So the choice comes down to room to improve. View → cart loses the most people and has the lowest rate, so it has the most room.</div>
+  </section>
+</div></div><div class="view" id="view-cohorts">
+<div class="grid two wide-left">
+  <section class="card"><h3>Weekly return by first-visit week</h3><p class="sub">Share of each new-user cohort active again N weeks later</p>
+    <img src="../img/cohorts.png" alt="Cohort retention heat map">
+    <div class="callout"><b>Read this:</b> 3.7% of new users return the week after their first visit (3.7–3.8%). Holiday cohorts (Dec) return less often than November ones. This store lives on first visits, so the first product page carries the weight.</div>
+  </section>
+  <section class="card"><h3>Cohorts</h3><p class="sub">New users by first-visit week (Monday start)</p>
+    <table class="compact num"><thead><tr><th>Week of</th><th>New users</th><th>Bought in week 0</th><th>Back in week 1</th></tr></thead><tbody><tr><td>2020-11-02</td><td>16,500</td><td>0.76%</td><td>4.2%</td></tr><tr><td>2020-11-09</td><td>14,590</td><td>1.16%</td><td>5.6%</td></tr><tr><td>2020-11-16</td><td>16,906</td><td>1.17%</td><td>5.2%</td></tr><tr><td>2020-11-23</td><td>18,734</td><td>1.40%</td><td>4.6%</td></tr><tr><td>2020-11-30</td><td>21,195</td><td>1.71%</td><td>5.0%</td></tr><tr><td>2020-12-07</td><td>27,558</td><td>1.50%</td><td>3.1%</td></tr><tr><td>2020-12-14</td><td>24,221</td><td>1.30%</td><td>2.8%</td></tr><tr><td>2020-12-21</td><td>17,013</td><td>0.66%</td><td>2.4%</td></tr><tr><td>2020-12-28</td><td>16,300</td><td>0.39%</td><td>2.3%</td></tr><tr><td>2021-01-04</td><td>22,458</td><td>0.44%</td><td>3.1%</td></tr><tr><td>2021-01-11</td><td>21,008</td><td>0.62%</td><td>3.5%</td></tr><tr><td>2021-01-18</td><td>20,220</td><td>1.28%</td><td>3.9%</td></tr><tr><td>2021-01-25</td><td>18,665</td><td>0.77%</td><td>–</td></tr></tbody></table>
+    <p class="foot">Cohorts start on 2 Nov 2020, the first full week. Activity and purchases are tracked correctly across all 92 days; the add_to_cart and revenue gaps don't affect this view.</p>
+  </section>
+</div></div><div class="view" id="view-test">
+<div class="grid two">
+  <section class="card"><h3>Test plan: product page → add to cart</h3><p class="sub">Written before any data is collected</p>
+    <ul class="plan">
+      <li><b>Change</b><span>One product-page change aimed at adding to cart, e.g. delivery cost and date shown beside the button. This is an idea to test, not a finding: the data shows <i>where</i> people leave, not <i>why</i>.</span></li>
+      <li><b>Who</b><span>Users who view a product, randomised 50/50 by user ID (the GA4 pseudo ID), so a returning user keeps their version.</span></li>
+      <li><b>Primary metric</b><span>Share of product viewers who add to cart. Baseline 27.6%.</span></li>
+      <li><b>Guardrails</b><span>Purchases per product viewer (baseline 6.33%) and revenue per viewer must not fall; a sample-ratio check on the 50/50 split.</span></li>
+      <li><b>Size</b><span>7,489 viewers per group detects +7.5% (2.1 pts) at 80% power, 5% two-sided: <b>4 full weeks</b> at 671 viewers a day.</span></li>
+      <li><b>Rules</b><span>Fixed length, no early stopping on a good day. Avoid late November to early January, when traffic and behaviour swing.</span></li>
+      <li><b>Ship if</b><span>The primary metric's interval is above zero and no guardrail falls by more than its margin. Otherwise keep the current page and record the result.</span></li>
+    </ul>
+  </section>
+  <section class="card"><h3>How long would it take?</h3><p class="sub">Viewers per group and weeks at this sample's traffic</p>
+    <img src="../img/power.png" alt="Weeks needed by detectable lift">
+    <table class="compact num"><thead><tr><th>Lift</th><th>Absolute</th><th>Per group</th><th>Days</th><th>Weeks</th></tr></thead><tbody><tr><td>+3%</td><td>0.83 pts</td><td>46,200</td><td>138</td><td><b>20</b></td></tr><tr><td>+5%</td><td>1.38 pts</td><td>16,730</td><td>50</td><td><b>8</b></td></tr><tr><td>+7.5%</td><td>2.07 pts</td><td>7,489</td><td>22</td><td><b>4</b></td></tr><tr><td>+10%</td><td>2.76 pts</td><td>4,242</td><td>13</td><td><b>2</b></td></tr></tbody></table>
+    <p class="foot">Purchases are too rare to be the primary metric: detecting a 5% change in purchases per viewer would need 95,126 viewers per group. That's why purchases are a guardrail, not the goal.</p>
+  </section>
+</div></div><div class="view" id="view-quality">
+<div class="grid two wide-left">
+  <section class="card"><h3>Tracking health, day by day</h3><p class="sub">Why the analysis uses 26 Nov 2020 – 25 Jan 2021 and not all 92 days</p>
+    <img src="../img/tracking_health.png" alt="Daily add_to_cart events and zero-revenue purchases">
+  </section>
+  <section class="card"><h3>Checks</h3><p class="sub">Done before reading any result</p>
+    <ul class="checks"><li><i class="ok">✓</i><div><b>Results match BigQuery byte for byte</b><span>Each saved file's SHA-256 equals the hash BigQuery computed in the same query</span></div></li><li><i class="ok">✓</i><div><b>Window chosen from tracking health</b><span>add_to_cart missing on 18 days before 26 Nov; 82% of purchases after 25 Jan have $0 revenue</span></div></li><li><i class="ok">✓</i><div><b>Purchases de-duplicated</b><span>5,692 purchase events → 5,357 purchases; 906 events without a transaction ID are kept one per event</span></div></li><li><i class="note">i</i><div><b>Steps logged out of order</b><span>3,354 of 4,848 purchase sessions log shipping before checkout, so checkout = begin_checkout or add_shipping_info</span></div></li><li><i class="note">i</i><div><b>Some revenue missing inside the window</b><span>4.9% of purchases inside the window have $0 revenue, so revenue is slightly understated</span></div></li><li><i class="note">i</i><div><b>Obfuscated sample</b><span>Google hides some values: channels 'Other' and 'data deleted', and revenue is not the store's real revenue</span></div></li></ul>
+  </section>
+</div></div></main>
+<footer>Every number is generated from <code>outputs/results.json</code> by <code>python run.py</code> · <a href="https://github.com/txnzeel/ga4-funnel-analysis">github.com/txnzeel/ga4-funnel-analysis</a></footer>
+<script>
+function show(){const v=(location.hash||"#overview").slice(1);document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!=="view-"+v);
+document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===v));}
+addEventListener("hashchange",show);show();
+</script></body></html>
