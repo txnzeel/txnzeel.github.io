@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 // Hash routes: "#/", "#/?section=about" and "#/project/<slug>".
 export function readRoute() {
@@ -35,13 +36,42 @@ export function goBackToProjects(event) {
   goHome(event, "projects");
 }
 
+// The title of the project being opened or left carries across the page change.
+const nameTitle = (slug) => {
+  const title = slug && document.querySelector(`[data-title="${CSS.escape(slug)}"]`);
+  if (title) title.style.viewTransitionName = "project-title";
+  return title;
+};
+
+function changePage(from, to, render) {
+  if (!document.startViewTransition || document.hidden || from.type === to.type || motion() === "instant") return render();
+  const slug = to.slug ?? from.slug;
+  let title = nameTitle(slug);
+  const transition = document.startViewTransition(() => {
+    if (title) title.style.viewTransitionName = "";
+    flushSync(render);
+    title = nameTitle(slug);
+  });
+  transition.ready.catch(() => {});
+  transition.finished.catch(() => {}).finally(() => {
+    if (title) title.style.viewTransitionName = "";
+  });
+  return undefined;
+}
+
 export function useRoute() {
   const [route, setRoute] = useState(readRoute);
   const previous = useRef(null);
 
   useEffect(() => {
     window.history.scrollRestoration = "manual";
-    const onHash = () => setRoute(readRoute());
+    let shown = readRoute();
+    const onHash = () => {
+      const next = readRoute();
+      const from = shown;
+      shown = next;
+      changePage(from, next, () => setRoute(next));
+    };
     const onScroll = () => {
       if (readRoute().type === "home") homeScroll = window.scrollY;
     };

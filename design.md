@@ -1,0 +1,36 @@
+# Design: Tanzeel Aftab portfolio
+
+The locked system. Every page shares it. Change it on purpose; the file is the rule.
+
+## System
+- Genre: atmospheric
+- Shape of the first page: Marquee Hero
+- Theme: Midnight
+- Axes: dark/grotesk-sans/cool, posture: committed
+- Signature: scattered dots that settle into a surface of bell curves, taken from the logo (`src/HeroField.jsx`)
+
+## Tokens
+`src/tokens.css` is the source of truth for colour, type, spacing, easing and duration. `src/base.css` holds the resets.
+- Three near-black blue grounds (`paper`, `paper-2`, `paper-3`), two inks, one muted, amber accent
+- A five-step scale (`scale-1` blue, aqua, lime, amber, `scale-5` coral) that colours the hero by height
+- Each project owns one colour (`tone-<slug>`): its charts, graphics, screenshot frame and link band use it, with dark ink on top
+- Mona Sans throughout: weight 300 at 125% width for headings, 400 and 500 for text
+- Square corners, hairline rules, no shadows, no blur
+
+## Controls
+- Primary: accent fill, square, 52px. One per page.
+- Secondary: 1px outline, same height
+- The logo keeps its own sage colour
+
+## Motion
+- Calm. The hero forms in 2.8 seconds, then drifts at about 30 frames a second, and has a pause button. Keep its work per dot, never per pixel.
+- One reveal (`data-reveal`), one scroll pattern (the project stage), one page change (the project title carries across)
+- Under reduced motion the hero is a still frame and everything else is already in place
+
+## Exports
+`src/tokens.css` in this project.
+
+## Project graphics
+- `src/graphics.jsx` draws every project graphic from `src/graphics-data.json`. Rebuild that file with `node tools/graphics-data.mjs`, which reads the published outputs in each repository and stops if a checked figure no longer matches.
+- One finding per graphic, stated in the title. The finding is solid dark ink, context is the soft shade. No screenshots of charts.
+- Real screenshots appear only for TR-InsightForge, framed on its colour.

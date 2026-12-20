@@ -34,11 +34,12 @@ export const projects = [
       ["Staffing and rostering", "Erlang A requirements, shrinkage, and an optimised tour schedule that follows the demand curve instead of fixed shifts."],
       ["SQL and BI layer", "DuckDB diagnosis queries and a Power BI-ready star schema (fact_interval with date, queue and time dimensions)."]
     ],
+    lead: ["workforce/missed", "Billing breaks most at 17:00", "Share of weeks that missed the 80/20 target, by half-hour"],
     images: [
-      ["projects/workforce/cost_vs_risk.png", "Cost vs risk", "Twelve roster plans scored over 1,000 simulated weeks: monthly cost against the chance every queue meets 80/20 every day."],
-      ["projects/workforce/monday_roster.png", "Roster vs requirement", "Monday by queue: the current two-shift roster against the optimised roster and the heads actually needed."],
-      ["projects/workforce/forecast_backtest.png", "Forecast backtest", "Half-hourly error of three models on four held-out weeks, used to choose a model per queue."],
-      ["projects/workforce/erlang_c_vs_a.png", "Erlang C vs Erlang A", "Ignoring callers who hang up overstates the requirement through the day."]
+      ["workforce/risk", "The cheapest roster that still hits target", "Twelve plans, each tested on 1,000 simulated weeks"],
+      ["workforce/plans", "One fifth fewer paid hours", "Paid agent-hours a week, and the chance every queue hits target every day"],
+      ["workforce/monday", "Staffing that follows the calls", "Agents on shift through a Monday"],
+      ["workforce/forecast", "No single forecast wins every queue", "Half-hourly error on four held-out weeks. Lower is better."]
     ]
   },
   {
@@ -64,7 +65,7 @@ export const projects = [
     disclaimer: "Public dataset: Kevin Hillstrom's MineThatData E-Mail Analytics Challenge (2008), 64,000 customers over two weeks, spend in US dollars. Margin and email cost are not in the data, so profit is shown across assumed ranges, not as one figure.",
     headings: {
       problem: "“Did it work?” is only the first question",
-      gallery: "The readout, from trust checks to next test",
+      gallery: "The readout, from first result to next test",
       method: "Check the test first, then read the result"
     },
     problem: "A retailer randomly sent customers a men's email, a women's email, or nothing. The real questions go past 'did it work?': which email to send, to whom, whether a targeting model is worth building, whether it pays for itself, and how big the next test must be. Most A/B write-ups stop at a p-value; this one ends in a decision a CRM manager can act on, and says plainly where the evidence is weak.",
@@ -75,11 +76,11 @@ export const projects = [
       ["Decisions with money attached", "A break-even rule, the chance of profit, minimum detectable effects and a pre-registered plan for the next test."]
     ],
     images: [
-      ["projects/ab-test/overview.png", "Experiment overview", "The decision, headline effects with 95% intervals, and every trust check."],
-      ["projects/ab-test/segments.png", "Who reacts differently", "Visit lift by purchase history and corrected interaction tests."],
-      ["projects/ab-test/targeting.png", "Is targeting worth it?", "Uplift model vs a simple rule vs random order, scored on held-out customers."],
-      ["projects/ab-test/profit.png", "Will it make money?", "Chance of profit and expected profit per 1,000 emails across margins and costs."],
-      ["projects/ab-test/power.png", "Sizing the next test", "What this test could detect, CUPED results, and formula vs simulated power."]
+      ["ab/visits", "Both emails bring people back", "Share of customers who visited within two weeks"],
+      ["ab/segments", "Women’s email barely moves men’s-only buyers", "Extra visits per 100 customers, with 95% intervals"],
+      ["ab/uplift", "The model does no better than a simple rule", "Men’s email, scored on customers the model had not seen"],
+      ["ab/profit", "Profitable, unless margins are thin", "Chance the men’s email makes a profit"],
+      ["ab/power", "The textbook formula asks for too few people", "Chance the next test finds the effect, by simulation"]
     ]
   },
   {
@@ -116,12 +117,12 @@ export const projects = [
       ["From drop-off to a decision", "Opportunity ranges with honest discounts, test sizing with a guardrail, and a one-page decision memo."]
     ],
     images: [
-      ["projects/ga4-funnel/overview.png", "Funnel overview", "The decision, headline numbers and the nested purchase funnel."],
-      ["projects/ga4-funnel/dropoff.png", "Where and for whom", "Drop-off by device, by channel within new users, and by product category."],
-      ["projects/ga4-funnel/opportunity.png", "What a fix is worth", "Users lost at each step and the revenue range for a lift in add-to-cart."],
-      ["projects/ga4-funnel/cohorts.png", "Do people come back?", "Weekly cohorts: 3.7% of new users return the next week."],
-      ["projects/ga4-funnel/test.png", "Sizing the next test", "Users per group and weeks needed for each lift, with purchases as a guardrail."],
-      ["projects/ga4-funnel/quality.png", "Data quality", "Tracking gaps, duplicate purchases and the clean window."]
+      ["ga4/lost", "Most buyers are lost on the product page", "People who stopped at each step"],
+      ["ga4/categories", "Hats sell themselves. Backpacks don’t.", "Share of product views that reach the cart, with 95% intervals, for nine categories"],
+      ["ga4/lifts", "What a better product page is worth", "Extra revenue over 61 days. Revenue in this sample is obfuscated."],
+      ["ga4/cohorts", "Few people ever come back", "New users, by the week they first visited"],
+      ["ga4/test", "Four weeks is enough to test a fix", "Weeks needed at this store’s traffic"],
+      ["ga4/tracking", "The tracking was off for weeks", "Add-to-cart events recorded each day"]
     ]
   },
   {
@@ -146,7 +147,7 @@ export const projects = [
     disclaimer: "Public dataset: IBM Telco Customer Churn (7,043 customers). Charges in this dataset are in US dollars. The 0.30 threshold was compared on the test set, so the reported test metrics are slightly optimistic.",
     headings: {
       problem: "A churn score alone doesn’t say whom to call",
-      gallery: "The dashboard a retention team would use",
+      gallery: "Who leaves, and who to call first",
       method: "From customer records to a contact list"
     },
     problem: "A churn probability alone is not a retention strategy. Teams need to know whom to contact, why that customer is at risk, what intervention fits, and whether the campaign economics make sense.",
@@ -157,12 +158,10 @@ export const projects = [
       ["Actionable dashboard", "Leaders see portfolio risk while retention teams can filter, inspect, and act on individual customers."]
     ],
     images: [
-      ["projects/churn/Executive Overview.png", "Executive overview", "Risk distribution, revenue exposure, and model KPIs."],
-      ["projects/churn/Retention Action Center.png", "Retention action center", "A prioritized working queue for retention teams."],
-      ["projects/churn/Charts.png", "Risk analytics", "Segments and business drivers made visible."],
-      ["projects/churn/High Risk Customers.png", "High-risk customers", "Focused inspection of the most urgent accounts."],
-      ["projects/churn/Customer Search and Filter.png", "Customer risk lookup", "Search, filters, explanations, and recommended actions."],
-      ["projects/churn/BI Dashboard.png", "Power BI dashboard", "A parallel executive reporting experience."]
+      ["churn/contract", "Monthly contracts leave the most", "Share of customers who left, by contract, across all 7,043"],
+      ["churn/tenure", "Churn is highest in the first six months", "Share of customers who left, by time with the company"],
+      ["churn/cuts", "Where to draw the line", "At 0.30 the team contacts 47% of test customers and reaches 85% of those who leave"],
+      ["churn/actions", "A next step for every flagged customer", "The 832 flagged customers, by recommended offer"]
     ]
   },
   {
@@ -186,7 +185,7 @@ export const projects = [
     disclaimer: "Portfolio simulation: all customers, transactions, fraud outcomes, and financial figures are synthetic. Results demonstrate engineering and modeling behavior—not verified performance at a financial institution.",
     headings: {
       problem: "Catching fraud without blocking good customers",
-      gallery: "The analyst’s command centre",
+      gallery: "What the model catches, and what it misses",
       method: "From payment event to a recorded decision"
     },
     problem: "Fraud detection is not just a ranking problem. A usable risk platform must score events quickly, avoid leakage, control false declines, preserve an audit trail, surface ambiguous cases for human review, and keep model and pipeline health visible after deployment.",
@@ -196,14 +195,13 @@ export const projects = [
       ["Operational decision policy", "Evidence-aware thresholds balance fraud loss, review capacity, false declines, and customer friction while routing uncertainty to analysts."],
       ["Streaming operations & governance", "Idempotent event processing, durable audit records, review cases, pipeline reconciliation, drift signals, and champion/challenger oversight."]
     ],
+    lead: ["fraud/value", "Where ₹36L of simulated fraud ended up", "Test data, by value"],
     images: [
-      ["projects/fraud-risk-engine/dashboard-overview.png", "Fraud Risk Command Center", "Live decision traffic, review workload, pipeline integrity, merchant concentration, and model governance in one operating view."],
-      ["projects/fraud-risk-engine/decision-traffic.png", "Decision traffic", "The live ALLOW and REVIEW mix, routed transaction value, and hourly decision throughput."],
-      ["projects/fraud-risk-engine/review-queue.png", "Analyst review queue", "Investigation workload prioritized by risk, value, case age, and operational urgency."],
-      ["projects/fraud-risk-engine/merchant-exposure.png", "Merchant exposure", "Concentrated transaction value, review volume, and average fraud probability across merchants."],
-      ["projects/fraud-risk-engine/simulation-trends.png", "Simulation behavior", "One million synthetic events, the rolling fraud rate, and amount-distribution behavior over time."],
-      ["projects/fraud-risk-engine/attack-scenarios.png", "Attack scenarios", "Scenario frequency and simulated financial exposure across six distinct fraud mechanisms."],
-      ["projects/fraud-risk-engine/model-governance.png", "Model governance", "Legitimate fraud-lookalikes, champion/challenger status, and delayed-label monitoring evidence."]
+      ["fraud/scenarios", "No fraud ring got through", "What happened to 1,147 simulated frauds in the test data, by type"],
+      ["fraud/bands", "A high score means what it says", "Share of payments that were fraud, by model score"],
+      ["fraud/lookalikes", "Honest customers who look suspicious", "How often genuine payments were held for review or blocked"],
+      ["fraud/drivers", "An unfamiliar device matters most", "Average effect of each signal on the score (mean absolute SHAP)"],
+      ["fraud/latency", "Scored in milliseconds", "Response time over 2,001 replayed requests"]
     ]
   },
   {
@@ -221,13 +219,13 @@ export const projects = [
     stats: [
       ["2,000", "products modeled"],
       ["1.46M", "daily demand rows"],
-      ["₹11.98L", "modelled savings, synthetic costs"],
+      ["₹10.66L", "modelled savings, synthetic costs"],
       ["16.7%", "mean forecast error (WAPE)"]
     ],
     disclaimer: "Portfolio simulation: all products, demand and costs are synthetic, and savings are modelled estimates. Forecast error is the mean daily validation WAPE across 2,000 products (median 9.8%).",
     headings: {
       problem: "Plenty of data, no clear path to a decision",
-      gallery: "The control tower, from stock levels to actions",
+      gallery: "From stock levels to ranked actions",
       method: "From raw operations to ranked actions"
     },
     problem: "Supply-chain teams rarely lack data; they lack one dependable path from raw operations to a prioritized decision. This platform connects quality-controlled data, forecasts, inventory economics, scenario risk, and executive actions in a reproducible pipeline.",
@@ -237,20 +235,20 @@ export const projects = [
       ["Prediction with monitoring", "Demand forecasts, anomaly flags, model registration, and drift-oriented operating views."],
       ["Decisions, not charts", "Inventory policies and management actions ranked by urgency, risk, and economic impact."]
     ],
+    lead: ["supply/cost", "The riskiest products save the biggest share", "Modelled cost before and after. Each pair has its own scale."],
     images: [
-      ["projects/supply/control-tower-overview.png", "Control tower overview", "Network-wide KPIs, exceptions, and operating health in one view."],
-      ["projects/supply/management-decisions.png", "Management decisions", "Prioritized actions with business context instead of raw alerts."],
-      ["projects/supply/risk-scenario-intelligence.png", "Risk & scenario intelligence", "Scenario comparisons that expose service and cost trade-offs."],
-      ["projects/supply/model-operations-center.png", "Model operations center", "Forecast quality and model lifecycle visibility."],
-      ["projects/supply/performance-economics.png", "Performance economics", "Operational performance translated into financial impact."],
-      ["projects/supply/executive-summary-actions.png", "Executive action summary", "A concise decision layer for leadership."]
+      ["supply/lost", "Fewer lost sales where the risk is highest", "Modelled units of lost sales. Each pair has its own scale."],
+      ["supply/errors", "Most forecasts are close. A few are far off.", "2,000 products by forecast error"],
+      ["supply/stress", "What happens when things go wrong", "Extra lost sales in each stress test"],
+      ["supply/robust", "Most policies still bend under pressure", "2,000 stock policies after 5,000 simulations each"],
+      ["supply/actions", "Three products to fix today", "All 2,000 products, by priority"]
     ]
   },
   {
     slug: "tr-insight-forge",
     title: "TR-InsightForge",
     type: "Full-stack BI platform for SMEs",
-    data: "Team project · public data",
+    data: "Team project, public data",
     featured: false,
     role: "I did the front-end design, the documentation and the screenshots. The repository is owned by Rizwan Bashir, who led the team of three.",
     short: "A workspace where small businesses upload sales files and get KPIs, forecasts and customer segments.",
@@ -277,13 +275,11 @@ export const projects = [
       ["Resilient predictive analytics", "ARIMA and K-Means power the primary workflows while fallbacks keep sparse or incomplete SME datasets usable."],
       ["Grounded intelligence hub", "Multi-dataset RAG retrieves relevant business context before generating plain-language recommendations and structured answers."]
     ],
+    lead: ["tr/flow", "From a spreadsheet to an answer", "How the workspace is put together"],
     images: [
-      ["projects/tr-insight-forge/landing-page.png", "Product landing experience", "A clear value proposition for turning business data into actionable intelligence."],
-      ["projects/tr-insight-forge/data-upload.png", "Guided dataset ingestion", "Category-aware drag-and-drop ingestion for sales, expenses, purchases, income, and inventory."],
-      ["projects/tr-insight-forge/dashboard.png", "Business KPI dashboard", "Revenue, transactions, customer activity, business health, trends, and segment distribution in one workspace."],
-      ["projects/tr-insight-forge/forecasting.png", "Revenue forecasting workspace", "Configurable horizons, model accuracy, MAPE, confidence, historical values, and 95% confidence intervals."],
-      ["projects/tr-insight-forge/ai-hub.png", "AI Intelligence Hub", "A multi-dataset RAG assistant that grounds responses in the organization's uploaded files."],
-      ["projects/tr-insight-forge/swagger-api.png", "Documented FastAPI backend", "Versioned API surfaces for authentication, uploads, AI, forecasting, segmentation, organizations, and analytics."]
+      ["projects/tr-insight-forge/landing-page.png", "Landing page", "A clear value proposition for turning business data into actionable intelligence."],
+      ["projects/tr-insight-forge/data-upload.png", "Uploading a dataset", "Category-aware drag-and-drop ingestion for sales, expenses, purchases, income, and inventory."],
+      ["projects/tr-insight-forge/forecasting.png", "Forecasting", "Configurable horizons, model accuracy, MAPE, confidence, historical values, and 95% confidence intervals."]
     ]
   }
 ];
