@@ -1,39 +1,330 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, BrainCircuit, CheckCircle2, ChevronLeft, ChevronRight, CircleDot, Code2, Download, Database, Layers3, MapPin, Menu, Network, PackageCheck, Target, TrendingUp, X, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Download, Info, Menu, X } from "lucide-react";
+import { CostRiskChart, Evidence } from "./charts.jsx";
+import { projects } from "./projects.js";
+import { goBackToProjects, goHome, useActiveSection, useRoute } from "./router.js";
 import "./App.css";
 
-const A = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
-const Github = Code2;
-const Linkedin = Network;
-const projects = [
-  { slug:"workforce-planning", number:"01", kicker:"Contact-centre workforce planning", title:"Workforce Planning Engine", short:"An end-to-end planning system for a three-queue contact centre that turns call history into forecasts, Erlang A staffing requirements, an optimised weekly roster, and a tested view of cost versus service risk.", accent:"#ff8a3d", metric:"−20%", metricLabel:"paid agent-hours", github:"https://github.com/txnzeel/workforce-planning-engine", live:"https://txnzeel.github.io/demos/workforce-planner/", tags:["SQL","DuckDB","Python","Gradient boosting","Erlang A","Integer programming","Monte Carlo","Power BI model"], stats:[["−20.4%","paid agent-hours vs current method"],["₹9.9L","monthly saving at ₹160/agent-hour"],["95.5%","chance of a clean week (was 85.8%)"],["<0.5 pp","Erlang A vs simulation gap"]], problem:"The centre spent ₹48L a month on agents and still missed its 80/20 service level at peak hours. Its roster used two fixed shifts sized by rule of thumb and Erlang C, which assumes no caller ever hangs up. SQL on the call history showed the contradiction: 81–86% of half-hours carried at least two idle agents, yet Billing missed target at 17:00 in up to two-thirds of weeks, exactly when the morning shift left during the evening peak.", solution:["Diagnosed 300k calls of history with five DuckDB SQL queries: weekly KPIs, where service breaks, staffing gap against what actually arrived, and holiday and campaign impact.","Backtested three forecasting models on four held-out weeks and chose the best per queue (13.9–21.3% half-hourly WAPE), then modelled forecast error at day and interval level.","Converted forecasts into agents with Erlang A (callers abandon), solved exactly and validated against a discrete-event simulation; Erlang C would have asked for 9.5% more.","Built the weekly roster as an integer programme over shift starts, 9h and 4.5h shifts and consecutive days off, then stress-tested 12 plans across 1,000 simulated weeks of demand and absence to pick the cheapest with a 90%+ chance of meeting target every day."], capabilities:[[TrendingUp,"Forecasting with known error","Per-queue model selection from rolling backtests, with error split into day and interval components so plans carry an explicit risk level."],[Target,"Staffing and rostering","Erlang A requirements, shrinkage, and an optimised tour schedule that follows the demand curve instead of fixed shifts."],[Database,"SQL and BI layer","DuckDB diagnosis queries and a Power BI-ready star schema (fact_interval with date, queue and time dimensions)."]], disclaimer:"Portfolio simulation: call volumes and performance are synthetic, built to behave like a real ACD export. Costs assume ₹160 per paid agent-hour; the percentage results do not depend on it. The −20% is measured against a two-fixed-shift roster defined in the project; a staggered full-time roster alone reaches a 97.7% clean-week chance at about the same cost, so most of the saving comes from adding part-time shifts.", images:[["projects/workforce/cost_vs_risk.png","Cost vs risk","Twelve roster plans scored over 1,000 simulated weeks: monthly cost against the chance every queue meets 80/20 every day."],["projects/workforce/monday_roster.png","Roster vs requirement","Monday by queue: the current two-shift roster against the optimised roster and the heads actually needed."],["projects/workforce/forecast_backtest.png","Forecast backtest","Half-hourly error of three models on four held-out weeks, used to choose a model per queue."],["projects/workforce/erlang_c_vs_a.png","Erlang C vs Erlang A","Ignoring callers who hang up overstates the requirement through the day."]]},
-  { slug:"ab-test", number:"02", kicker:"Experimentation & causal inference", title:"Email A/B Test Decision", short:"A full readout of a randomised email test on 64,000 customers: is the test trustworthy, did each email work, who reacts differently, is targeting worth building, does it pay, and how big must the next test be.", accent:"#ffd166", metric:"+$0.77", metricLabel:"spend per customer, men's email", github:"https://github.com/txnzeel/hillstrom-ab-test", live:"https://txnzeel.github.io/demos/ab-test-readout/dashboard/", tags:["A/B testing","Python","SQL","DuckDB","statsmodels","Uplift modelling","Bootstrap","Power analysis"], stats:[["64,000","customers randomised"],["+$0.77","spend per customer (95% CI $0.49–$1.05)"],["0.90","sample-ratio check p-value"],["~50k","per group needed by simulation (formula: 31.6k)"]], disclaimer:"Public dataset: Kevin Hillstrom's MineThatData E-Mail Analytics Challenge (2008), 64,000 customers over two weeks, spend in US dollars. Margin and email cost are not in the data, so profit is shown across assumed ranges, not as one figure.", problem:"A retailer randomly sent customers a men's email, a women's email, or nothing. The real questions go past 'did it work?': which email to send, to whom, whether a targeting model is worth building, whether it pays for itself, and how big the next test must be. Most A/B write-ups stop at a p-value; this one ends in a decision a CRM manager can act on, and says plainly where the evidence is weak.", solution:["Checked the test before reading any result: sample-ratio mismatch (p = 0.90), balance on pre-test variables (largest standardised difference 0.014) and 13 data rules.","Measured each email's effect on visits, conversion and spend with Newcombe and Welch intervals, a bootstrap check for heavy-tailed spend and Holm correction, and reproduced every number in DuckDB SQL.","Tested whether effects differ by segment with interaction tests and Benjamini-Hochberg correction: the women's email barely moves men's-only buyers (+1.1 pts of visits vs +7.4 for women's buyers).","Trained a T-learner uplift model on one half and scored the other: at a 30% budget it did no better than a one-line rule (−0.17 pts, 95% CI −0.78 to +0.35), so the advice is to keep it simple.","Turned the spend effect into a chance of profit across margins and email costs, and sized the next test by simulation on real spend: ~50,000 per group, not the formula's 31,600, so the follow-up uses visits as its primary metric."], capabilities:[[Target,"Trustworthy experiment reads","Randomisation checks, the right intervals for rates and heavy-tailed spend, and multiple-testing control before any claim is made."],[BrainCircuit,"Beyond the average effect","Segment interactions, CUPED and regression adjustment, and an honestly evaluated uplift model, including where they did not help."],[BarChart3,"Decisions with money attached","A break-even rule, the chance of profit, minimum detectable effects and a pre-registered plan for the next test."]], images:[["projects/ab-test/overview.png","Experiment overview","The decision, headline effects with 95% intervals, and every trust check."],["projects/ab-test/segments.png","Who reacts differently","Visit lift by purchase history and corrected interaction tests."],["projects/ab-test/targeting.png","Is targeting worth it?","Uplift model vs a simple rule vs random order, scored on held-out customers."],["projects/ab-test/profit.png","Will it make money?","Chance of profit and expected profit per 1,000 emails across margins and costs."],["projects/ab-test/power.png","Sizing the next test","What this test could detect, CUPED results, and formula vs simulated power."]]},
-  { slug:"ga4-funnel", number:"03", kicker:"Product funnel analytics in BigQuery", title:"E-commerce Funnel Analysis", short:"Where an online store loses buyers, from three months of Google Analytics 4 events in BigQuery: tracking checks, a funnel that survives messy event logs, drop-off by device, channel and product, the value of a fix, and the test to prove it.", accent:"#5aa9ff", metric:"27.6%", metricLabel:"of product viewers add to cart", github:"https://github.com/txnzeel/ga4-funnel-analysis", live:"https://txnzeel.github.io/demos/ga4-funnel/dashboard/", tags:["SQL","BigQuery","GA4","Funnel analysis","Cohorts","Python","statsmodels","Power analysis"], stats:[["191,947","users in the clean 61-day window"],["27.6%","product view → add to cart (95% CI 27.2–28.0%)"],["77%","of shoppers lost after a product view are lost at this step"],["7,489","viewers per group for a 4-week test"]], disclaimer:"Public, obfuscated sample data: Google's GA4 export of the Google Merchandise Store in BigQuery (bigquery-public-data.ga4_obfuscated_sample_ecommerce), November 2020 to January 2021. Some values are hidden by Google and revenue is obfuscated, so dollar figures are illustrative.", problem:"An online store wants to know where it loses buyers and what to fix first. The raw GA4 export is one row per event, and it is messy: add-to-cart was not recorded on 18 November days, most late-January purchases show $0 revenue, and the store logs shipping details before checkout. A naive funnel would blame the wrong step, so the work starts with the tracking, not the chart.", solution:["Checked tracking day by day and limited the analysis to the 61 clean days (26 Nov – 25 Jan), so missing events could not fake a drop-off.","Built read-only SQL models in layers (staging, intermediate, marts) and compiled them into one BigQuery query; results are saved with a SHA-256 computed inside BigQuery, and tests confirm the saved numbers are exactly what BigQuery returned.","Replaced a strict per-session funnel that caught only 545 of 4,848 purchase sessions with a nested per-user funnel, counting checkout as begin-checkout or shipping details.","Cut the funnel by device, by channel within new users only (returning users would confound it), by new vs returning, and by product category, with Wilson and Newcombe intervals.","Valued a 5% lift in add-to-cart at $4.9k–$10.5k over 61 days (2–4% of revenue) and sized the test: 7,489 viewers per group, 4 weeks, with purchases as a guardrail."], capabilities:[[Database,"SQL on real event data","GA4's nested event schema, sessionisation, de-duplication, grouping sets and cohorts in BigQuery, with every query size checked first."],[Target,"Funnels that survive messy tracking","Tracking-health checks, a nested user funnel, and confounders handled before any channel or device claim."],[BarChart3,"From drop-off to a decision","Opportunity ranges with honest discounts, test sizing with a guardrail, and a one-page decision memo."]], images:[["projects/ga4-funnel/overview.png","Funnel overview","The decision, headline numbers and the nested purchase funnel."],["projects/ga4-funnel/dropoff.png","Where and for whom","Drop-off by device, by channel within new users, and by product category."],["projects/ga4-funnel/opportunity.png","What a fix is worth","Users lost at each step and the revenue range for a lift in add-to-cart."],["projects/ga4-funnel/cohorts.png","Do people come back?","Weekly cohorts: 3.7% of new users return the next week."],["projects/ga4-funnel/test.png","Sizing the next test","Users per group and weeks needed for each lift, with purchases as a guardrail."],["projects/ga4-funnel/quality.png","Data quality","Tracking gaps, duplicate purchases and the clean window."]]},
-  { slug:"fraud-risk-engine", number:"04", kicker:"Real-time fraud decision platform", title:"Fraud Risk Engine", short:"A production-style financial risk system that turns streaming payment events into calibrated, explainable ALLOW, REVIEW, or BLOCK decisions and auditable analyst workflows.", accent:"#ff5a62", metric:"1M", metricLabel:"synthetic transactions", github:"https://github.com/txnzeel/fraud-risk-engine", tags:["XGBoost","Kafka","Redis","PostgreSQL","FastAPI","MLflow","Streamlit","Docker"], stats:[["1M","synthetic transactions"],["0.8038","test PR–AUC"],["95.3%","block precision"],["7.4 ms","p95 replay latency"]], problem:"Fraud detection is not just a ranking problem. A usable risk platform must score events quickly, avoid leakage, control false declines, preserve an audit trail, surface ambiguous cases for human review, and keep model and pipeline health visible after deployment.", solution:["Generated a million-event financial ecosystem with six coherent attack scenarios and six legitimate hard negatives, then built chronological, point-in-time features that exclude future information.","Calibrated an XGBoost risk model and separated probability from policy so evidence strength and decision economics govern ALLOW, REVIEW, or BLOCK actions without retraining the classifier.","Connected FastAPI, Kafka, Redis, PostgreSQL, inbox/outbox processing, dead-letter handling, MLflow governance, delayed-label monitoring, and an analyst command center into one reproducible Docker stack."], capabilities:[[BrainCircuit,"Leakage-safe risk modeling","Chronological splits, calibrated probabilities, PR-AUC evaluation, SHAP explanations, and automated offline/online feature-parity checks."],[Target,"Operational decision policy","Evidence-aware thresholds balance fraud loss, review capacity, false declines, and customer friction while routing uncertainty to analysts."],[Network,"Streaming operations & governance","Idempotent event processing, durable audit records, review cases, pipeline reconciliation, drift signals, and champion/challenger oversight."]], disclaimer:"Portfolio simulation: all customers, transactions, fraud outcomes, and financial figures are synthetic. Results demonstrate engineering and modeling behavior—not verified performance at a financial institution.", images:[["projects/fraud-risk-engine/dashboard-overview.png","Fraud Risk Command Center","Live decision traffic, review workload, pipeline integrity, merchant concentration, and model governance in one operating view."],["projects/fraud-risk-engine/decision-traffic.png","Decision traffic","The live ALLOW and REVIEW mix, routed transaction value, and hourly decision throughput."],["projects/fraud-risk-engine/review-queue.png","Analyst review queue","Investigation workload prioritized by risk, value, case age, and operational urgency."],["projects/fraud-risk-engine/merchant-exposure.png","Merchant exposure","Concentrated transaction value, review volume, and average fraud probability across merchants."],["projects/fraud-risk-engine/simulation-trends.png","Simulation behavior","One million synthetic events, the rolling fraud rate, and amount-distribution behavior over time."],["projects/fraud-risk-engine/attack-scenarios.png","Attack scenarios","Scenario frequency and simulated financial exposure across six distinct fraud mechanisms."],["projects/fraud-risk-engine/model-governance.png","Model governance","Legitimate fraud-lookalikes, champion/challenger status, and delayed-label monitoring evidence."]]},
-  { slug:"supply-chain", number:"05", kicker:"Decision intelligence platform", title:"Supply Chain Intelligence & Demand Optimization", short:"A production-style system that turns 2.9M operational records into forecasts, inventory policies, risk signals, and management actions.", accent:"#b7ff5a", metric:"2.9M", metricLabel:"operational records", github:"https://github.com/txnzeel/supply-chain-intelligence", tags:["Python","DuckDB","Forecasting","Optimization","Streamlit"], stats:[["2,000","products modeled"],["1.46M","daily demand rows"],["₹11.98L","modeled cost savings"],["16.7%","mean forecast error (WAPE)"]], disclaimer:"Portfolio simulation: all products, demand and costs are synthetic, and savings are modelled estimates. Forecast error is the mean daily validation WAPE across 2,000 products (median 9.8%).", problem:"Supply-chain teams rarely lack data; they lack one dependable path from raw operations to a prioritized decision. This platform connects quality-controlled data, forecasts, inventory economics, scenario risk, and executive actions in a reproducible pipeline.", solution:["Orchestrated data generation, quality validation, forecasting, anomaly detection, model monitoring, and warehouse builds.","Converted forecasts into safety stock, reorder points, service-cost trade-offs, and SKU-level recommendations.","Added Monte Carlo scenarios, economic reconciliation, contingency planning, and an executive control tower."], capabilities:[[Database,"Reliable data foundation","Automated quality gates, metadata logs, analytical models, and a query-ready DuckDB warehouse."],[TrendingUp,"Prediction with monitoring","Demand forecasts, anomaly flags, model registration, and drift-oriented operating views."],[PackageCheck,"Decisions, not charts","Inventory policies and management actions ranked by urgency, risk, and economic impact."]], images:[["projects/supply/control-tower-overview.png","Control tower overview","Network-wide KPIs, exceptions, and operating health in one view."],["projects/supply/management-decisions.png","Management decisions","Prioritized actions with business context instead of raw alerts."],["projects/supply/risk-scenario-intelligence.png","Risk & scenario intelligence","Scenario comparisons that expose service and cost trade-offs."],["projects/supply/model-operations-center.png","Model operations center","Forecast quality and model lifecycle visibility."],["projects/supply/performance-economics.png","Performance economics","Operational performance translated into financial impact."],["projects/supply/executive-summary-actions.png","Executive action summary","A concise decision layer for leadership."]]},
-  { slug:"churn", number:"06", kicker:"Predictive retention system", title:"Customer Churn Early-Warning System", short:"A machine-learning workflow that finds at-risk telecom customers, explains why they may leave, and prioritizes economically sensible retention actions.", accent:"#7ae7ff", metric:"0.828", metricLabel:"ROC–AUC", github:"https://github.com/txnzeel/customer-churn-early-warning-system", tags:["Scikit-learn","Random Forest","SHAP","Plotly","Streamlit"], stats:[["7,043","customers analyzed"],["0.828","test ROC–AUC"],["0.826","CV ROC–AUC"],["832","customers targeted at 0.30"]], disclaimer:"Public dataset: IBM Telco Customer Churn (7,043 customers). Charges in this dataset are in US dollars. The 0.30 threshold was compared on the test set, so the reported test metrics are slightly optimistic.", problem:"A churn probability alone is not a retention strategy. Teams need to know whom to contact, why that customer is at risk, what intervention fits, and whether the campaign economics make sense.", solution:["Built a reusable preprocessing and Random Forest pipeline with cross-validation and threshold analysis.","Used SHAP to produce global feature importance and clear per-customer risk reasons.","Connected model output to revenue-at-risk, intervention cost, ROI scenarios, and a retention action center."], capabilities:[[BrainCircuit,"Explainable predictions","Global and customer-level SHAP explanations turn model output into understandable risk drivers."],[Target,"Threshold strategy","Precision, recall, campaign size, and missed-churn costs are compared before choosing whom to target."],[BarChart3,"Actionable dashboard","Leaders see portfolio risk while retention teams can filter, inspect, and act on individual customers."]], images:[["projects/churn/Executive Overview.png","Executive overview","Risk distribution, revenue exposure, and model KPIs."],["projects/churn/Retention Action Center.png","Retention action center","A prioritized working queue for retention teams."],["projects/churn/Charts.png","Risk analytics","Segments and business drivers made visible."],["projects/churn/High Risk Customers.png","High-risk customers","Focused inspection of the most urgent accounts."],["projects/churn/Customer Search and Filter.png","Customer risk lookup","Search, filters, explanations, and recommended actions."],["projects/churn/BI Dashboard.png","Power BI dashboard","A parallel executive reporting experience."]]},
-  { slug:"tr-insight-forge", number:"07", kicker:"Full-stack BI platform for SMEs", title:"TR-InsightForge", short:"A production-style BI workspace that converts uploaded business files into clean KPIs, revenue forecasts, customer segments, and data-grounded AI recommendations.", accent:"#c6a5ff", metric:"Team", metricLabel:"project · 3 contributors", github:"https://github.com/rizwanbashiir/TR-Insight-forge", tags:["React 18","FastAPI","MongoDB Atlas","ARIMA","K-Means","Pinecone","Groq"], stats:[["4","file formats supported"],["3","contributors"],["Team","led by Rizwan Bashir"]], disclaimer:"Team project. The repository is owned by Rizwan Bashir; my contribution was the front-end design and the documentation and screenshots. Demo data is the public Superstore sample.", problem:"SMEs generate valuable sales, inventory, expense, and customer data, but commercial BI tools often demand expensive licences, specialist configuration, and trained analysts. TR-InsightForge was built to make advanced analytics usable through one guided workspace for non-technical business users.", solution:["Built drag-and-drop ingestion for CSV, XLSX, JSON, and TSV files with automatic validation, cleaning, KPI calculation, and background processing.","Implemented configurable ARIMA forecasting with 95% confidence intervals, AIC-based order selection, MAPE evaluation, and regression or flat-projection fallbacks for short histories.","Combined RFM and K-Means segmentation with a rule-based small-sample fallback, then grounded Groq Llama 3.3-70B answers in retrieved business context through Pinecone."], capabilities:[[Layers3,"Upload-to-insight workflow","The React workspace connects secure uploads, preprocessing, KPI dashboards, forecasts, segments, and saved analytical results."],[TrendingUp,"Resilient predictive analytics","ARIMA and K-Means power the primary workflows while fallbacks keep sparse or incomplete SME datasets usable."],[Network,"Grounded intelligence hub","Multi-dataset RAG retrieves relevant business context before generating plain-language recommendations and structured answers."]], images:[["projects/tr-insight-forge/landing-page.png","Product landing experience","A clear value proposition for turning business data into actionable intelligence."],["projects/tr-insight-forge/data-upload.png","Guided dataset ingestion","Category-aware drag-and-drop ingestion for sales, expenses, purchases, income, and inventory."],["projects/tr-insight-forge/dashboard.png","Business KPI dashboard","Revenue, transactions, customer activity, business health, trends, and segment distribution in one workspace."],["projects/tr-insight-forge/forecasting.png","Revenue forecasting workspace","Configurable horizons, model accuracy, MAPE, confidence, historical values, and 95% confidence intervals."],["projects/tr-insight-forge/ai-hub.png","AI Intelligence Hub","A multi-dataset RAG assistant that grounds responses in the organization's uploaded files."],["projects/tr-insight-forge/swagger-api.png","Documented FastAPI backend","Versioned API surfaces for authentication, uploads, AI, forecasting, segmentation, organizations, and analytics."]]}
+const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+const EMAIL = "tanzeelq@gmail.com";
+const HOME_TITLE = "Tanzeel Aftab | Data Analyst";
+
+const sections = [
+  ["experience", "Experience"],
+  ["projects", "Projects"],
+  ["skills", "Skills"],
+  ["about", "About"],
+  ["contact", "Contact"],
 ];
-const skills=[
-  {number:"01",title:"Business Intelligence",icon:BarChart3,items:[["Power BI","DAX, Power Query, executive KPI design"],["Excel","Macros, PivotTables, reporting automation"],["Decision support","Root-cause analysis and action-focused reporting"]]},
-  {number:"02",title:"Data Engineering",icon:Database,items:[["SQL","CTEs, window functions, complex joins, validation"],["Python pipelines","Pandas, modular ETL, metadata and quality gates"],["Streaming systems","Kafka, Redis, PostgreSQL and inbox/outbox processing"]]},
-  {number:"03",title:"Data Science & ML",icon:BrainCircuit,items:[["Experimentation","A/B test readouts, power analysis, CUPED and uplift models"],["Predictive modeling","Random Forest, calibrated XGBoost and threshold tuning"],["Forecasting","ARIMA, confidence intervals and fallback models"],["Evaluation & XAI","PR-AUC, ROC-AUC, SHAP and feature-parity validation"]]},
-  {number:"04",title:"Decision Systems & AI",icon:Layers3,items:[["Decision science","Erlang A staffing, integer-programming rosters, inventory optimization and Monte Carlo risk tests"],["ML operations","MLflow governance, drift signals and delayed-label monitoring"],["Applied AI","RAG, Pinecone, Groq and grounded recommendations"]]}
+const sectionIds = sections.map(([id]) => id);
+
+// Work history and figures match Resume.pdf. The agent and contact counts describe
+// what the reporting covered, not people managed.
+const results = [
+  ["~1,800", "agents covered by the hourly reporting I produced, across 27 routing profiles and ~40K contacts a day. It tracked service level, handling time, shrinkage and occupancy."],
+  ["5–10 min", "of manual work replaced in every reporting cycle, 9–10 cycles a shift, by automating the download, merge and checks in Python. It also removed duplicate agent-hour records."],
+  ["1 column", "was behind a failure that had stopped automated performance callouts for almost a day: an extra icon the reporting bots could not parse. I traced it and fixed it."],
 ];
-function routeFromHash(){const hash=window.location.hash.replace(/^#\/?/,"");if(hash.startsWith("project/"))return{type:"project",slug:hash.split("/")[1]};const section=new URLSearchParams(hash.split("?")[1]||"").get("section");return{type:"home",section}}
-function useRoute(){const[route,setRoute]=useState(routeFromHash);useEffect(()=>{const onHash=()=>{const next=routeFromHash();setRoute(next);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(next.type==="home"&&next.section)document.getElementById(next.section)?.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"instant"})}))};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);return route}
-function Reveal({children,className="",delay=0}){return <div className={`reveal ${className}`} style={{"--delay":`${delay}ms`}}>{children}</div>}
-function Header({dark=false}){const[open,setOpen]=useState(false);const go=(event,id)=>{event.preventDefault();setOpen(false);const target=document.getElementById(id);if(target){target.scrollIntoView({behavior:"smooth"});history.replaceState(null,"",`#/?section=${id}`)}else window.location.hash=`/?section=${id}`};return <header className={`site-header ${dark?"dark":""}`}><a className="brand" href="#/" aria-label="Tanzeel Aftab — home"><img src={A("brand-mark.png")} alt="Tanzeel Aftab"/></a><button className="menu-button" onClick={()=>setOpen(!open)} aria-label="Toggle menu">{open?<X/>:<Menu/>}</button><nav className={open?"open":""}><a href="#/" onClick={()=>setOpen(false)}>Home</a><a href="#/?section=projects" onClick={e=>go(e,"projects")}>Projects</a><a href="#/?section=skills" onClick={e=>go(e,"skills")}>Skills</a><a href="#/?section=about" onClick={e=>go(e,"about")}>About</a><a href="#/?section=contact" onClick={e=>go(e,"contact")}>Contact</a><a className="nav-resume" href={A("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Résumé <Download size={14}/></a></nav></header>}
-function DataCanvas(){const points=useMemo(()=>Array.from({length:42},(_,i)=>({x:(i*47)%100,y:(i*73)%100,s:2+(i%4),d:(i%9)*.2})),[]);return <div className="data-canvas" aria-hidden="true"><div className="orb orb-a"/><div className="orb orb-b"/>{points.map((p,i)=><i key={i} style={{left:`${p.x}%`,top:`${p.y}%`,width:p.s,height:p.s,animationDelay:`${p.d}s`}}/>)}</div>}
-function MiniDashboard(){const bars=[66,95,60,47,73,80,51,37];return <div className="mini-dashboard"><div className="dash-top"><span><CircleDot size={13}/> Workforce Planning Engine</span><small>SYNTHETIC DATA</small></div><div className="dash-kpis"><div><b>−20.4%</b><span>Paid agent-hours</span></div><div><b>95.5%</b><span>Chance of a clean week</span></div><div><b>1,000</b><span>Simulated weeks</span></div></div><div className="dash-chart"><div className="chart-label"><span>Billing queue call pattern, 08:00–22:00</span><b></b></div><div className="bars">{bars.map((h,i)=><i key={i} style={{height:`${h}%`,animationDelay:`${i*90}ms`}}/>)}</div></div><div className="dash-stream"><span><i/> Tests passing</span><span>5 / 5</span><span><i/> Calls in history</span><span>302k</span><span><i/> Erlang A vs simulation gap</span><span>&lt;0.5 pp</span></div></div>}
-function ProjectCard({project,index}){return <Reveal className="project-card" delay={index*90}><a href={`#/project/${project.slug}`} style={{"--accent":project.accent}}><div className="project-card-top"><span>{project.number} / CASE STUDY</span><ArrowUpRight/></div><div className="project-signal"><b>{project.metric}</b><span>{project.metricLabel}</span></div><p className="project-kicker">{project.kicker}</p><h3>{project.title}</h3><p>{project.short}</p><div className="tag-row">{project.tags.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><div className="view-case">Explore the case study <ArrowRight size={16}/></div></a></Reveal>}
-function Home(){return <div className="home-shell"><section className="hero"><Header dark/><DataCanvas/><div className="hero-grid"><div className="hero-copy"><div className="availability"><i/> OPEN TO PRODUCT &amp; OPERATIONS ANALYST ROLES</div><p className="hero-name">TANZEEL AFTAB <span>/ DATA ANALYST</span></p><h1>I turn messy data into <em>clear decisions.</em></h1><p>Data analyst in contact-centre operations. I find out why a KPI moved, then build the forecasting, experiment and retention analysis that decides what to do next.</p><div className="hero-actions"><a className="button primary" href="#/?section=projects" onClick={e=>{e.preventDefault();document.getElementById("projects")?.scrollIntoView({behavior:"smooth"});history.replaceState(null,"","#/?section=projects")}}>See selected work <ArrowRight/></a><a className="button ghost" href="mailto:tanzeelq@gmail.com">Start a conversation</a></div><div className="hero-meta"><span><MapPin/> Bengaluru · Open to roles across India</span><span><Zap/> 6 solo projects · 1 team project</span></div></div><MiniDashboard/></div><div className="hero-ribbon"><span>SQL</span><span>POWER BI</span><span>PYTHON</span><span>A/B TESTING</span><span>FORECASTING</span><span>MACHINE LEARNING</span><span>DECISION INTELLIGENCE</span></div></section><main>
-<section className="intro section"><Reveal><div className="eyebrow">THE WORK BEHIND THE NUMBERS</div><h2>Not another gallery of charts.<br/><em>Six projects built end to end, plus one team product.</em></h2></Reveal><Reveal delay={100}><p>I work across the full analytics path: shaping raw data, finding the signal, building trustworthy models, and presenting the result in a form that helps someone decide what to do next.</p></Reveal></section>
-<section className="projects section" id="projects"><div className="section-heading"><Reveal><div className="eyebrow">01 — SELECTED WORK</div><h2>Built for the decision after the dashboard.</h2></Reveal><Reveal delay={80}><p>Open a project for the business problem, technical system, results, and a full visual walkthrough.</p></Reveal></div><div className="project-grid">{projects.map((p,i)=><ProjectCard key={p.slug} project={p} index={i}/>)}</div></section>
-<section className="approach section"><div className="approach-head"><div className="eyebrow light">02 — WHAT I PROVIDE</div><h2>From a question to a working decision layer.</h2></div><div className="approach-grid">{[[Database,"Data foundations","Clean models, repeatable pipelines, quality checks, and the SQL layer every trustworthy analysis needs."],[BarChart3,"Decision-ready BI","Dashboards designed around operating questions, exceptions, priorities, and measurable outcomes."],[BrainCircuit,"Predictive intelligence","Forecasting, classification, explainability, segmentation, and economically informed thresholds."],[Code2,"Analytics applications","Interactive tools that let teams explore, filter, score, and act without touching a notebook."]].map(([Icon,t,d],i)=><Reveal key={t} delay={i*80}><div className="approach-card"><span>0{i+1}</span><Icon/><h3>{t}</h3><p>{d}</p></div></Reveal>)}</div></section>
-<section className="skills section" id="skills"><div className="section-heading"><Reveal><div className="eyebrow">03 — TOOLKIT</div><h2>Built across the full data lifecycle.</h2></Reveal><Reveal delay={80}><p>Specific capabilities demonstrated through production-style analytics, engineering, machine-learning, and AI systems.</p></Reveal></div><div className="skill-board">{skills.map((group,i)=>{const Icon=group.icon;return <Reveal className="skill-card" key={group.title} delay={i*70}><div className="skill-card-head"><span>{group.number}</span><Icon/><b>{group.title}</b></div><div className="skill-list">{group.items.map(([name,detail])=><div key={name}><strong>{name}</strong><span>{detail}</span></div>)}</div></Reveal>})}</div></section>
-<section className="about section" id="about"><Reveal className="about-profile"><div className="about-photo"><img src={A("pic.jpeg")} alt="Tanzeel Aftab"/><div className="relocation-badge"><b>BENGALURU</b></div></div><div className="about-profile-links"><a href="#/?section=projects">Selected work <ArrowRight/></a><a href={A("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Download résumé <Download/></a></div></Reveal><Reveal className="about-compact" delay={100}><div className="eyebrow">04 — ABOUT ME</div><h2>From reporting the metric to building the system behind it.</h2><p>I’m an operations-focused data analyst with 2 years of experience across Power BI, SQL, Python, and Excel automation. My work spans daily decision support, A/B testing, forecasting, explainable machine learning, optimization, and AI-powered analytics applications.</p><div className="about-graphic-grid"><div><BarChart3/><span>MODEL PERFORMANCE</span><b>0.828</b><p>ROC–AUC on the churn early-warning system</p></div><div><Database/><span>SYSTEM SCALE</span><b>2.9M</b><p>records handled in a flagship pipeline</p></div><div><BrainCircuit/><span>BUILT END TO END</span><b>05</b><p>decision-focused projects</p></div></div><div className="about-focus"><span>ANALYTICS</span><i/><span>DATA ENGINEERING</span><i/><span>APPLIED DATA SCIENCE</span></div><div className="about-relocation"><MapPin/><p>Based in Bengaluru and open to roles across India.</p></div><a className="about-email" href="mailto:tanzeelq@gmail.com">Let’s talk <ArrowUpRight/></a></Reveal></section><Contact/></main></div>}
-function Gallery({project}){const[active,setActive]=useState(0);const cur=project.images[active];return <div className="gallery"><div className="gallery-stage"><img src={A(cur[0])} alt={cur[1]}/><div className="gallery-count">{String(active+1).padStart(2,"0")} / {String(project.images.length).padStart(2,"0")}</div></div><div className="gallery-bar"><div><span>DASHBOARD WALKTHROUGH</span><h3>{cur[1]}</h3><p>{cur[2]}</p></div><div className="gallery-controls"><button onClick={()=>setActive((active-1+project.images.length)%project.images.length)} aria-label="Previous image"><ChevronLeft/></button><button onClick={()=>setActive((active+1)%project.images.length)} aria-label="Next image"><ChevronRight/></button></div></div><div className="gallery-thumbs">{project.images.map((im,i)=><button className={i===active?"active":""} onClick={()=>setActive(i)} key={im[0]}><img src={A(im[0])} alt=""/><span>{im[1]}</span></button>)}</div></div>}
-function ProjectPage({project}){const idx=projects.findIndex(p=>p.slug===project.slug),next=projects[(idx+1)%projects.length];return <div className="case-shell" style={{"--case-accent":project.accent}}><Header dark/><section className="case-hero"><DataCanvas/><div className="case-hero-inner"><a className="back-link" href="#/"><ArrowLeft/> All projects</a><div className="case-label">{project.number} / {project.kicker}</div><h1>{project.title}</h1><p>{project.short}</p><div className="case-links"><a className="button primary" href={project.github} target="_blank" rel="noreferrer"><Github/> View repository</a>{project.live&&<a className="button ghost" href={project.live} target="_blank" rel="noreferrer"><Zap/> Live demo</a>}<span>Scroll to explore <ArrowRight/></span></div></div><div className="case-metric"><b>{project.metric}</b><span>{project.metricLabel}</span></div></section><main><section className="stat-strip">{project.stats.map(([n,l])=><div key={l}><b>{n}</b><span>{l}</span></div>)}</section>{project.disclaimer&&<div className="case-disclaimer"><CircleDot/><p>{project.disclaimer}</p></div>}<section className="case-story section"><div><div className="eyebrow">THE BUSINESS PROBLEM</div><h2>Analysis only matters when it changes the next move.</h2></div><p>{project.problem}</p></section><section className="case-gallery section"><div className="section-heading"><div><div className="eyebrow">THE PRODUCT IN VIEW</div><h2>A visible, working decision experience.</h2></div><p>Explore the dashboard surfaces and the specific job each one performs.</p></div><Gallery project={project}/></section><section className="solution section"><div className="section-heading"><div><div className="eyebrow">HOW IT WORKS</div><h2>One system, from raw signal to action.</h2></div></div><div className="solution-list">{project.solution.map((x,i)=><Reveal key={x} delay={i*80}><div><span>0{i+1}</span><p>{x}</p><CheckCircle2/></div></Reveal>)}</div></section><section className="capabilities section"><div className="section-heading"><div><div className="eyebrow light">WHAT THIS PROJECT PROVIDES</div><h2>Business value, backed by engineering.</h2></div></div><div className="capability-grid">{project.capabilities.map(([Icon,t,d],i)=><Reveal key={t} delay={i*80}><div><Icon/><h3>{t}</h3><p>{d}</p></div></Reveal>)}</div><div className="case-tags">{project.tags.map(t=><span key={t}>{t}</span>)}</div></section><section className="next-case"><span>NEXT CASE STUDY</span><a href={`#/project/${next.slug}`}><h2>{next.title}</h2><ArrowRight/></a></section><Contact/></main></div>}
-function Contact(){return <footer className="contact section" id="contact"><div><div className="eyebrow light">LET'S BUILD SOMETHING USEFUL</div><h2>Have data.<br/>Need direction?</h2></div><div className="contact-right"><p>I’m open to product analyst and operations or CX analyst roles across India.</p><a className="contact-email" href="mailto:tanzeelq@gmail.com">tanzeelq@gmail.com <ArrowUpRight/></a><div className="socials"><a href="https://www.linkedin.com/in/txnzeel/" target="_blank" rel="noreferrer"><Linkedin/> LinkedIn</a><a href="https://github.com/txnzeel" target="_blank" rel="noreferrer"><Github/> GitHub</a></div></div><div className="footer-line"><span>© 2026 Tanzeel Aftab</span><span>Data → insight → decision</span></div></footer>}
-export default function App(){const route=useRoute();if(route.type==="project"){const p=projects.find(x=>x.slug===route.slug);return p?<ProjectPage project={p}/>:<Home/>}return <Home/>}
+
+const skills = [
+  ["Analysis and BI", [
+    ["SQL", "CTEs, window functions, complex joins, validation"],
+    ["Power BI", "DAX, Power Query, KPI design"],
+    ["Excel", "Macros, PivotTables, reporting automation"],
+    ["Root-cause analysis", "Tracing a KPI to the interval, queue, team or agent"],
+  ]],
+  ["Experiments and statistics", [
+    ["A/B testing", "Trust checks, confidence intervals, test sizing"],
+    ["Uplift and CUPED", "Who responds, and tighter estimates"],
+    ["Funnels and cohorts", "Drop-off, new against returning users"],
+  ]],
+  ["Forecasting and modelling", [
+    ["Forecasting", "Backtested models with a known error"],
+    ["Classification", "Random Forest, calibrated XGBoost, threshold choice"],
+    ["Explaining models", "SHAP, precision-recall and ROC curves"],
+    ["Workforce planning", "Staffing formulas, rosters, risk simulation"],
+  ]],
+  ["Data engineering", [
+    ["Python pipelines", "Pandas, ETL, data quality checks"],
+    ["DuckDB and PostgreSQL", "Analytical models and star schemas"],
+    ["Streaming", "Kafka and Redis, in the fraud project"],
+  ]],
+];
+
+function Header({ onHome }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef(null);
+  const active = useActiveSection(sectionIds, onHome);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const go = (event, id) => {
+    setOpen(false);
+    goHome(event, id);
+  };
+  const skip = (event) => {
+    event.preventDefault();
+    document.getElementById("main")?.focus();
+  };
+
+  return (
+    <header className="site-header">
+      <a className="skip-link" href="#main" onClick={skip}>Skip to content</a>
+      <a className="brand" href="#/" onClick={(event) => go(event)}>
+        <img src={asset("brand-mark.png")} alt="Tanzeel Aftab, home" width="150" height="54" />
+      </a>
+      <button ref={button} type="button" className="menu-button" aria-expanded={open} aria-controls="site-nav" aria-label="Menu" onClick={() => setOpen(!open)}>
+        {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+      </button>
+      <nav id="site-nav" className={open ? "open" : ""} aria-label="Main">
+        {sections.map(([id, label]) => (
+          <a key={id} href={`#/?section=${id}`} aria-current={active === id || (!onHome && id === "projects") ? "true" : undefined} onClick={(event) => go(event, id)}>{label}</a>
+        ))}
+        <a className="nav-resume" href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Résumé <Download aria-hidden="true" /></a>
+      </nav>
+    </header>
+  );
+}
+
+function FeaturedProject({ project, lead }) {
+  return (
+    <article className={lead ? "project lead" : "project"}>
+      <div className="project-copy">
+        <h3><a href={`#/project/${project.slug}`}>{project.title}</a></h3>
+        <p className="finding">{project.finding}</p>
+        {lead && <p>{project.short}</p>}
+      </div>
+      <Evidence slug={project.slug} />
+      <div className="project-foot">
+        <span className="data-label">{project.data}</span>
+        <div className="project-links">
+          <a href={`#/project/${project.slug}`} aria-label={`Case study: ${project.title}`}>Case study <ArrowRight aria-hidden="true" /></a>
+          {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Live demo: ${project.title} (opens in a new tab)`}>Live demo <ArrowUpRight aria-hidden="true" /></a>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Home() {
+  const featured = projects.filter((project) => project.featured);
+  const more = projects.filter((project) => !project.featured);
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1>I turn messy data into <em>clear decisions.</em></h1>
+            <p>I’m Tanzeel Aftab, a data analyst with two years in contact-centre operations. I find out why a KPI moved, then build the forecast, experiment or retention analysis that decides what to do next.</p>
+            <div className="hero-actions">
+              <a className="button primary" href="#/?section=projects" onClick={(event) => goHome(event, "projects")}>See my projects <ArrowRight aria-hidden="true" /></a>
+              <a className="button ghost" href={`mailto:${EMAIL}`}>Email me</a>
+            </div>
+            <p className="hero-status">Available now for product, operations and CX analyst roles. Based in Bengaluru, open to roles across India.</p>
+          </div>
+          <figure className="hero-figure">
+            <figcaption>
+              <strong>The cheapest roster that still hits target</strong>
+              <span>Chance that every queue hits target every day, for each roster I tested</span>
+            </figcaption>
+            <CostRiskChart />
+            <p><span className="data-label">Synthetic data</span> <a href="#/project/workforce-planning">How I chose this roster <ArrowRight aria-hidden="true" /></a></p>
+          </figure>
+        </div>
+      </section>
+
+      <section className="section experience" id="experience">
+        <div className="experience-role">
+          <h2>Two years of live contact-centre reporting</h2>
+          <p><strong>Data Analyst, Everise</strong> (via Tibil Solutions)<br />Jan 2025 – Dec 2026</p>
+          <p>I loaded agent activity data from AWS into the warehouse behind the reports, checked it before it reached leadership, and gave team leads the exceptions to act on.</p>
+          <p className="earlier"><strong>Web and Analytics Manager, ONCABS</strong><br />2024. Site and campaign reporting in Google Analytics and Excel.</p>
+        </div>
+        <dl className="results">
+          {results.map(([figure, text]) => <div key={figure}><dt>{figure}</dt><dd>{text}</dd></div>)}
+        </dl>
+      </section>
+
+      <section className="section projects" id="projects">
+        <div className="section-heading">
+          <h2>Each project ends in a decision</h2>
+          <p>Six I built on my own, and one with a team. All use public or synthetic data, never an employer’s.</p>
+        </div>
+        <div className="project-grid">
+          {featured.map((project, i) => <FeaturedProject key={project.slug} project={project} lead={i === 0} />)}
+        </div>
+        <h3 className="more-heading">More projects</h3>
+        <ul className="more-list">
+          {more.map((project) => (
+            <li key={project.slug}>
+              <a href={`#/project/${project.slug}`}>
+                <strong>{project.title}</strong>
+                <span>{project.short}{project.role && " My part was the front-end design, documentation and screenshots."}</span>
+                <span className="data-label">{project.data}</span>
+                <ArrowRight aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section skills" id="skills">
+        <h2>Tools and methods</h2>
+        <div className="skill-groups">
+          {skills.map(([title, items]) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <dl>{items.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section about" id="about">
+        <img src={asset("pic.jpeg")} alt="Tanzeel Aftab" width="1113" height="1391" loading="lazy" />
+        <div>
+          <h2>From reporting the metric to building what’s behind it</h2>
+          <p>I’m an operations-focused analyst. My projects go past the dashboard: checking whether the data can be trusted, testing what would change the result, and saying plainly where the evidence is weak.</p>
+          <dl className="education">
+            <div><dt>MCA</dt><dd>Islamic University of Science and Technology, 2024 – 2026, alongside full-time work</dd></div>
+            <div><dt>BCA</dt><dd>Islamia College of Science and Commerce, 2020 – 2023</dd></div>
+            <div><dt>Certificates</dt><dd>Google Advanced Data Analytics, Microsoft Data Visualization with Power BI</dd></div>
+          </dl>
+          <a className="text-link" href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Download résumé <Download aria-hidden="true" /></a>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Gallery({ project }) {
+  const [active, setActive] = useState(0);
+  const total = project.images.length;
+  const [src, title, description] = project.images[active];
+  const step = (by) => setActive((active + by + total) % total);
+  return (
+    <div>
+      <div className="gallery-stage"><img src={asset(src)} alt={`${title}. ${description}`} /></div>
+      <div className="gallery-bar">
+        <div aria-live="polite">
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </div>
+        <div className="gallery-controls">
+          <span>{active + 1} of {total}</span>
+          <button type="button" onClick={() => step(-1)} aria-label="Previous image"><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" onClick={() => step(1)} aria-label="Next image"><ChevronRight aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div className="gallery-thumbs">
+        {project.images.map((image, i) => (
+          <button type="button" key={image[0]} aria-current={i === active ? "true" : undefined} onClick={() => setActive(i)}>
+            <img src={asset(image[0])} alt="" loading="lazy" />
+            <span>{image[1]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProjectPage({ project }) {
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  return (
+    <div style={{ "--case-accent": project.accent }}>
+      <section className="case-hero">
+        <a className="back-link" href="#/" onClick={goBackToProjects}><ArrowLeft aria-hidden="true" /> All projects</a>
+        <h1>{project.title}</h1>
+        {project.finding && <p className="case-finding">{project.finding}</p>}
+        <p>{project.short}</p>
+        {project.role && <p className="case-role"><strong>My part:</strong> {project.role}</p>}
+        <div className="hero-actions">
+          {project.live && <a className="button primary" href={project.live} target="_blank" rel="noreferrer">Open live demo <ArrowUpRight aria-hidden="true" /></a>}
+          <a className={project.live ? "button ghost" : "button primary"} href={project.github} target="_blank" rel="noreferrer">View code on GitHub <ArrowUpRight aria-hidden="true" /></a>
+        </div>
+      </section>
+      <dl className="stat-strip">{project.stats.map(([figure, label]) => <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>)}</dl>
+      <div className="case-disclaimer"><Info aria-hidden="true" /><p><strong>{project.data}.</strong> {project.disclaimer}</p></div>
+      <section className="section case-story">
+        <h2>{project.headings.problem}</h2>
+        <p>{project.problem}</p>
+      </section>
+      <section className="section case-gallery">
+        <h2>{project.headings.gallery}</h2>
+        <Gallery key={project.slug} project={project} />
+      </section>
+      <section className="section solution">
+        <h2>{project.headings.method}</h2>
+        <ol>{project.solution.map((text) => <li key={text}>{text}</li>)}</ol>
+      </section>
+      <section className="section capabilities">
+        <h2>{project.role ? "What the product does" : "What this project shows"}</h2>
+        <dl>{project.capabilities.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+        <p className="case-tags"><strong>Built with</strong> {project.tags.join(", ")}</p>
+      </section>
+      <a className="next-case" href={`#/project/${next.slug}`}><span>Next project</span><strong>{next.title}</strong><ArrowRight aria-hidden="true" /></a>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <section className="case-hero not-found">
+      <h1>That project isn’t here</h1>
+      <p>The link may be out of date, or the address may have a typo. Every project is listed on the home page.</p>
+      <div className="hero-actions">
+        <a className="button primary" href="#/?section=projects" onClick={(event) => goHome(event, "projects")}>See all projects <ArrowRight aria-hidden="true" /></a>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <footer className="section contact" id="contact">
+      <h2>Hiring an analyst? Let’s talk.</h2>
+      <div>
+        <p>I’m available now for product, operations and CX analyst roles across India.</p>
+        <a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <div className="socials">
+          <a href="https://www.linkedin.com/in/txnzeel/" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight aria-hidden="true" /></a>
+          <a href="https://github.com/txnzeel" target="_blank" rel="noreferrer">GitHub <ArrowUpRight aria-hidden="true" /></a>
+          <a href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Résumé <Download aria-hidden="true" /></a>
+        </div>
+      </div>
+      <p className="footer-line">© 2026 Tanzeel Aftab</p>
+    </footer>
+  );
+}
+
+export default function App() {
+  const route = useRoute();
+  const onHome = route.type === "home";
+  const project = onHome ? null : projects.find((item) => item.slug === route.slug);
+  const title = onHome ? HOME_TITLE : `${project ? project.title : "Project not found"} | Tanzeel Aftab`;
+
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+
+  let page = <NotFound />;
+  if (onHome) page = <Home />;
+  else if (project) page = <ProjectPage project={project} />;
+
+  return (
+    <>
+      <Header onHome={onHome} />
+      <main id="main" tabIndex={-1}>{page}</main>
+      <Contact />
+    </>
+  );
+}
