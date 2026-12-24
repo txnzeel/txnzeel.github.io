@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { startDots, tokenRgb } from "./gl.js";
 
 // Messy data into a clear shape: scattered dots settle into a surface made of bell curves.
 // All the work is per dot, not per pixel, so a frame costs next to nothing on a laptop's own graphics.
@@ -6,6 +7,7 @@ const VERTEX = `
 attribute vec2 spot;
 attribute vec3 chance;
 uniform float time, form, aspect, dot, turn;
+uniform vec3 poke;
 uniform vec3 c1, c2, c3, c4, c5;
 varying vec4 tint;
 
@@ -22,7 +24,8 @@ void main() {
     + 0.5 * bell(p, vec2(-1.9 + 0.3 * sin(time * 0.17), -1.9), 0.75)
     + 0.62 * bell(p, vec2(4.2, -1.8 + 0.3 * sin(time * 0.13)), 0.7)
     + 0.34 * bell(p, vec2(-3.9, 0.3 + 0.4 * sin(time * 0.11)), 0.8)
-    + 0.05 * sin(p.x * 1.9 + time * 0.5) * cos(p.y * 2.3 - time * 0.37);
+    + 0.05 * sin(p.x * 1.9 + time * 0.5) * cos(p.y * 2.3 - time * 0.37)
+    + poke.z * bell(p, poke.xy, 0.46);
   float level = clamp(y / mix(2.05, 1.7, tall), 0.0, 1.0);
 
   // Each dot sets off at its own moment.
@@ -59,26 +62,10 @@ void main() {
   gl_FragColor = vec4(tint.rgb * a, a);
 }`;
 
-function tokenRgb(name) {
-  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
-  context.fillRect(0, 0, 1, 1);
-  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
-}
-
 function createRenderer(canvas) {
-  const gl = canvas.getContext("webgl", { antialias: false, depth: false, powerPreference: "low-power" });
-  if (!gl) return null;
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+  const context = startDots(canvas, VERTEX, FRAGMENT);
+  if (!context) return null;
+  const { gl, program } = context;
 
   const [across, deep] = canvas.clientWidth < 700 ? [96, 60] : [170, 72];
   const dots = new Float32Array(across * deep * 5);
@@ -96,12 +83,10 @@ function createRenderer(canvas) {
     gl.enableVertexAttribArray(place);
     gl.vertexAttribPointer(place, length, gl.FLOAT, false, 20, start);
   }
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const at = (name) => gl.getUniformLocation(program, name);
   [1, 2, 3, 4, 5].forEach((step) => gl.uniform3fv(at(`c${step}`), tokenRgb(`--scale-${step}`)));
-  const [time, form, aspect, dot, turn] = ["time", "form", "aspect", "dot", "turn"].map(at);
+  const [time, form, aspect, dot, turn, poke] = ["time", "form", "aspect", "dot", "turn", "poke"].map(at);
 
   return {
     resize() {
@@ -113,47 +98,97 @@ function createRenderer(canvas) {
       gl.uniform1f(aspect, w / Math.max(h, 1));
       gl.uniform1f(dot, ratio * Math.max(2, Math.min(h / 330, 3.2)));
     },
-    draw(seconds, formed, angle) {
+    draw(seconds, formed, angle, bump) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(time, seconds);
       gl.uniform1f(form, formed);
       gl.uniform1f(turn, angle);
+      gl.uniform3fv(poke, bump);
       gl.drawArrays(gl.POINTS, 0, across * deep);
     },
   };
 }
 
 const FORM_SECONDS = 2.8;
+const SCATTER_SECONDS = 0.7;
 const DRIFT_FRAME = 1000 / 32; // once settled, the slow drift needs no more than 30 frames a second
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The spot on the dots' floor under the pointer: the camera in VERTEX, run backwards.
+function floorUnder(x, y, aspect, turn) {
+  const wide = Math.min(Math.max((1.2 - aspect) / 0.6, 0), 1);
+  const tall = wide * wide * (3 - 2 * wide);
+  const lens = 1.75 - 0.4 * tall;
+  const up = y / lens;
+  const [ps, pc] = [Math.sin(0.2), Math.cos(0.2)];
+  const Y = -1.7;
+  let z = up * pc < ps - 0.02 ? (0.62 + 0.63 * tall - Y * (pc + up * ps)) / (up * pc - ps) : -9;
+  z = Math.min(Math.max(z, -9), -2.8);
+  const across = (x * aspect * -(ps * Y + pc * z)) / lens;
+  const deep = z + 5.6;
+  return [Math.cos(turn) * across + Math.sin(turn) * deep, Math.cos(turn) * deep - Math.sin(turn) * across];
+}
 
 export default function HeroField() {
   const canvas = useRef(null);
   const clock = useRef(0);
+  const shape = useRef({ form: 0, scattering: false });
   const [still] = useState(prefersStill);
   const [paused, setPaused] = useState(false);
+  const scatter = () => { shape.current.scattering = true; };
 
   useEffect(() => {
     const renderer = createRenderer(canvas.current);
     if (!renderer) return undefined; // the section's own ground shows instead
+    const hero = canvas.current.parentElement;
+    const state = shape.current;
+    const bump = [0, 0, 0];
     let frame = 0;
     let last = 0;
     let visible = true;
-    let aim = 0;
     let lean = 0;
+    let aim = 0;
+    let moved = -1e4;
+    let target = null;
     const draw = () => {
       const t = clock.current;
       lean += (aim - lean) * 0.06;
-      renderer.draw(t, still ? 1 : Math.min(t / FORM_SECONDS, 1), 0.07 * Math.sin(t * 0.12) + lean);
+      const angle = 0.07 * Math.sin(t * 0.12) + lean;
+      if (target) {
+        const [x, z] = floorUnder(...target, angle);
+        if (bump[2] < 0.02) [bump[0], bump[1]] = [x, z];
+        bump[0] += (x - bump[0]) * 0.14;
+        bump[1] += (z - bump[1]) * 0.14;
+      }
+      bump[2] += ((target ? 1.05 : 0) - bump[2]) * 0.09;
+      renderer.draw(t, still ? 1 : state.form, angle, bump);
     };
     const tick = (now) => {
       frame = requestAnimationFrame(tick);
-      if (last && clock.current > FORM_SECONDS && now - last < DRIFT_FRAME) return;
-      clock.current += last ? Math.min((now - last) / 1000, 0.1) : 0;
+      const busy = state.form < 1 || state.scattering || now - moved < 900;
+      if (last && !busy && now - last < DRIFT_FRAME) return;
+      const passed = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      clock.current += passed;
+      state.form += state.scattering ? -passed / SCATTER_SECONDS : passed / FORM_SECONDS;
+      if (state.form <= 0) state.scattering = false;
+      state.form = Math.min(Math.max(state.form, 0), 1);
       last = now;
       draw();
     };
-    const follow = (event) => { if (event.pointerType === "mouse") aim = (event.clientX / window.innerWidth - 0.5) * 0.16; };
+    const follow = (event) => {
+      if (event.pointerType !== "mouse") return;
+      const box = canvas.current.getBoundingClientRect();
+      aim = (event.clientX / box.width - 0.5) * 0.16;
+      target = [(event.clientX / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2, box.width / box.height];
+      moved = performance.now();
+    };
+    const leave = () => {
+      target = null;
+      moved = performance.now();
+    };
+    const burst = (event) => {
+      if (!event.target.closest("a, button") && !String(window.getSelection())) state.scattering = true;
+    };
     const sync = () => {
       cancelAnimationFrame(frame);
       last = 0;
@@ -169,10 +204,14 @@ export default function HeroField() {
     });
     resizing.observe(canvas.current);
     seeing.observe(canvas.current);
-    window.addEventListener("pointermove", follow, { passive: true });
+    hero.addEventListener("pointermove", follow, { passive: true });
+    hero.addEventListener("pointerleave", leave);
+    hero.addEventListener("click", burst);
     sync();
     return () => {
-      window.removeEventListener("pointermove", follow);
+      hero.removeEventListener("pointermove", follow);
+      hero.removeEventListener("pointerleave", leave);
+      hero.removeEventListener("click", burst);
       cancelAnimationFrame(frame);
       resizing.disconnect();
       seeing.disconnect();
@@ -182,7 +221,12 @@ export default function HeroField() {
   return (
     <>
       <canvas ref={canvas} className="hero-field" aria-hidden="true" />
-      {!still && <button type="button" className="hero-pause" onClick={() => setPaused(!paused)}>{paused ? "Play motion" : "Pause motion"}</button>}
+      {!still && (
+        <div className="hero-controls">
+          {!paused && <button type="button" onClick={scatter}>Scatter the data</button>}
+          <button type="button" onClick={() => setPaused(!paused)}>{paused ? "Play motion" : "Pause motion"}</button>
+        </div>
+      )}
     </>
   );
 }

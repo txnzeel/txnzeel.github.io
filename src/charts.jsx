@@ -1,3 +1,4 @@
+import { CHURN } from "./churnCounts.js";
 import { useWidth } from "./useWidth.js";
 
 // workforce-planning-engine: outputs/risk_grid.csv and outputs/plan_comparison.csv
@@ -138,13 +139,6 @@ function FunnelFlow() {
   );
 }
 
-// customer-churn-early-warning-system: outputs/churn_predictions.csv, 1,761 test customers
-// counted by churn_probability in steps of 0.05: [stayed, left]
-const CHURN = [
-  [331, 5], [140, 8], [132, 21], [99, 12], [80, 11], [77, 13], [67, 22], [48, 26], [56, 27], [43, 18],
-  [34, 24], [35, 30], [36, 36], [17, 31], [35, 40], [17, 27], [15, 24], [16, 34], [7, 29], [9, 29],
-];
-
 function ChurnSpread() {
   const [ref, width] = useWidth();
   const height = 340;
@@ -200,8 +194,8 @@ export function Evidence({ slug }) {
   return <figure className="evidence"><figcaption>{caption}</figcaption>{chart}</figure>;
 }
 
-// Rows of bell curves, one per colour of the scale. Drawn once, never animated.
-const RANGE = [[0.2, 0.09, 80], [0.36, 0.12, 130], [0.55, 0.1, 190], [0.72, 0.08, 270], [0.88, 0.1, 150]];
+// Solid bell curves, one per colour of the scale, tallest at the back. Drawn once, never animated.
+const RANGE = [[0.7, 0.1, 310, 5], [0.42, 0.12, 236, 4], [0.9, 0.09, 190, 3], [0.17, 0.11, 168, 2], [0.57, 0.1, 118, 1]];
 const bellPath = ([centre, spread, peak], base) => path(Array.from({ length: 121 }, (_, k) => {
   const at = k / 120;
   return [at * 1440, base - peak * Math.exp(-0.5 * ((at - centre) / spread) ** 2)];
@@ -210,7 +204,7 @@ const bellPath = ([centre, spread, peak], base) => path(Array.from({ length: 121
 export function BellRange() {
   return (
     <svg className="bell-range" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-      {RANGE.map((bell, i) => <path key={i} d={bellPath(bell, 316)} style={{ stroke: `var(--scale-${i + 1})` }} />)}
+      {RANGE.map((bell) => <path key={bell[3]} d={`${bellPath(bell, 320)}V320H0Z`} style={{ fill: `var(--scale-${bell[3]})` }} />)}
     </svg>
   );
 }

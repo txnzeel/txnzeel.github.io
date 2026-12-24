@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { BellRange, Evidence } from "./charts.jsx";
+import { DotScenes } from "./DotScenes.jsx";
 import { Graphic } from "./graphics.jsx";
 import HeroField from "./HeroField.jsx";
 import { projects } from "./projects.js";
@@ -28,30 +29,33 @@ const results = [
   ["1 column", "was behind a failure that had stopped automated performance callouts for almost a day: an extra icon the reporting bots could not parse. I traced it and fixed it."],
 ];
 
+// The last item lists the projects that use the skill, or says where else it was used.
 const skills = [
   ["Analysis and BI", [
-    ["SQL", "CTEs, window functions, complex joins, validation"],
-    ["Power BI", "DAX, Power Query, KPI design"],
-    ["Excel", "Macros, PivotTables, reporting automation"],
-    ["Root-cause analysis", "Tracing a KPI to the interval, queue, team or agent"],
+    ["SQL", "CTEs, window functions, complex joins, validation", ["workforce-planning", "ab-test", "ga4-funnel"]],
+    ["Power BI", "DAX, Power Query, KPI design", ["workforce-planning"]],
+    ["Excel", "Macros, PivotTables, reporting automation", "Used at work"],
+    ["Root-cause analysis", "Tracing a KPI to the interval, queue, team or agent", ["workforce-planning"]],
   ]],
   ["Experiments and statistics", [
-    ["A/B testing", "Trust checks, confidence intervals, test sizing"],
-    ["Uplift and CUPED", "Who responds, and tighter estimates"],
-    ["Funnels and cohorts", "Drop-off, new against returning users"],
+    ["A/B testing", "Trust checks, confidence intervals, test sizing", ["ab-test", "ga4-funnel"]],
+    ["Uplift and CUPED", "Who responds, and tighter estimates", ["ab-test"]],
+    ["Funnels and cohorts", "Drop-off, new against returning users", ["ga4-funnel"]],
   ]],
   ["Forecasting and modelling", [
-    ["Forecasting", "Backtested models with a known error"],
-    ["Classification", "Random Forest, calibrated XGBoost, threshold choice"],
-    ["Explaining models", "SHAP, precision-recall and ROC curves"],
-    ["Workforce planning", "Staffing formulas, rosters, risk simulation"],
+    ["Forecasting", "Backtested models with a known error", ["workforce-planning", "supply-chain"]],
+    ["Classification", "Random Forest, calibrated XGBoost, threshold choice", ["churn", "fraud-risk-engine"]],
+    ["Explaining models", "SHAP, precision-recall and ROC curves", ["churn", "fraud-risk-engine"]],
+    ["Workforce planning", "Staffing formulas, rosters, risk simulation", ["workforce-planning"]],
   ]],
   ["Data engineering", [
-    ["Python pipelines", "Pandas, ETL, data quality checks"],
-    ["DuckDB and PostgreSQL", "Analytical models and star schemas"],
-    ["Streaming", "Kafka and Redis, in the fraud project"],
+    ["Python pipelines", "Pandas, ETL, data quality checks", ["workforce-planning", "ab-test", "ga4-funnel", "churn", "fraud-risk-engine", "supply-chain"]],
+    ["DuckDB and PostgreSQL", "Analytical models and star schemas", ["workforce-planning", "ab-test", "fraud-risk-engine", "supply-chain"]],
+    ["Streaming", "Kafka and Redis, in the fraud project", ["fraud-risk-engine"]],
   ]],
 ];
+const solo = projects.filter((project) => !project.role);
+const shortTitle = { "workforce-planning": "Staffing", "ab-test": "A/B test", "ga4-funnel": "Funnel", churn: "Churn", "fraud-risk-engine": "Fraud", "supply-chain": "Supply chain" };
 
 // Adds .is-in once an element scrolls into view. Without it, or with reduced motion, nothing is hidden.
 function useReveal() {
@@ -67,13 +71,30 @@ function useReveal() {
   }, []);
 }
 
-const WIDE = "(min-width: 60.01rem) and (min-height: 40rem)";
-const watchWide = (notify) => {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-};
-const useWide = () => useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches);
+// The dot scenes need motion, WebGL and room for a chart. Everyone else gets each chart beside its project.
+const STILL = "(prefers-reduced-motion: reduce)";
+const roomForScenes = () => !window.matchMedia(STILL).matches && window.innerHeight >= 624;
+// A phone's address bar changes the height while scrolling, so only a new width counts as a new size.
+function useScenes() {
+  const [room, setRoom] = useState(roomForScenes);
+  useEffect(() => {
+    const query = window.matchMedia(STILL);
+    let width = window.innerWidth;
+    const update = () => setRoom(roomForScenes());
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      update();
+    };
+    query.addEventListener("change", update);
+    window.addEventListener("resize", onResize);
+    return () => {
+      query.removeEventListener("change", update);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+  return room;
+}
 
 function Header({ onHome }) {
   const [open, setOpen] = useState(false);
@@ -123,50 +144,71 @@ function Header({ onHome }) {
 const tone = (slug) => ({ "--tone": `var(--tone-${slug})` });
 const stageChart = (slug) => (slug === "workforce-planning" ? "roster-cost" : slug);
 
-// Wide screens pin one stage and swap its chart as the projects scroll past.
-// Narrow screens show each chart under its own project.
-function Work({ items }) {
-  const wide = useWide();
-  const list = useRef(null);
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) setCurrent([...list.current.children].indexOf(entry.target));
-    }), { rootMargin: "-50% 0px -50% 0px" });
-    [...list.current.children].forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
+function ProjectCopy({ project, first }) {
   return (
-    <div className="work">
-      <div ref={list} className="work-list">
-        {items.map((project, i) => (
-          <article key={project.slug} className={wide && i !== current ? "project is-past" : "project"} style={tone(project.slug)}>
-            <h3 data-title={project.slug}><a href={`#/project/${project.slug}`}>{project.title}</a></h3>
-            <p className="finding">{project.finding}</p>
-            {i === 0 && <p className="project-short">{project.short}</p>}
-            {!wide && <Evidence slug={stageChart(project.slug)} />}
-            <div className="project-links">
-              <a href={`#/project/${project.slug}`} aria-label={`Case study: ${project.title}`}>Case study</a>
-              {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Live demo: ${project.title} (opens in a new tab)`}>Live demo</a>}
-              <span className="data-label">{project.data}</span>
-            </div>
-          </article>
-        ))}
+    <div className="project-copy">
+      <h3 data-title={project.slug}><a href={`#/project/${project.slug}`}>{project.title}</a></h3>
+      <p className="finding">{project.finding}</p>
+      {first && <p className="project-short">{project.short}</p>}
+      <div className="project-links">
+        <a href={`#/project/${project.slug}`} aria-label={`Case study: ${project.title}`}>Case study</a>
+        {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Live demo: ${project.title} (opens in a new tab)`}>Live demo</a>}
+        <span className="data-label">{project.data}</span>
       </div>
-      {wide && (
-        <div className="stage" style={tone(items[current].slug)}>
-          <div key={current} className="stage-scene"><Evidence slug={stageChart(items[current].slug)} /></div>
+    </div>
+  );
+}
+
+const featured = projects.filter((project) => project.featured);
+const more = projects.filter((project) => !project.featured);
+
+function Work() {
+  const roomy = useScenes();
+  const [failed, setFailed] = useState(false);
+  const fail = useCallback(() => setFailed(true), []);
+  if (roomy && !failed) {
+    return <DotScenes items={featured} tone={tone} onFail={fail}>{(project) => <ProjectCopy project={project} />}</DotScenes>;
+  }
+  return (
+    <div className="container work">
+      {featured.map((project, i) => (
+        <article key={project.slug} className="project" style={tone(project.slug)}>
+          <ProjectCopy project={project} first={i === 0} />
+          <Evidence slug={stageChart(project.slug)} />
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Skills() {
+  return (
+    <div className="matrix" role="table" aria-label="Skills and the projects that use them">
+      <div className="matrix-row matrix-head" role="row">
+        <span role="columnheader" className="visually-hidden">Skill</span>
+        {solo.map((project) => <span key={project.slug} role="columnheader" style={tone(project.slug)}><a href={`#/project/${project.slug}`}>{shortTitle[project.slug]}</a></span>)}
+      </div>
+      {skills.map(([title, items]) => (
+        <div key={title} role="rowgroup" className="matrix-group">
+          <h3>{title}</h3>
+          {items.map(([name, detail, used]) => (
+            <div key={name} className="matrix-row" role="row">
+              <span role="rowheader" className="matrix-skill"><strong>{name}</strong><span>{detail}</span></span>
+              {typeof used === "string"
+                ? <span role="cell" className="matrix-note">{used}</span>
+                : solo.map((project) => {
+                  const yes = used.includes(project.slug);
+                  return <span key={project.slug} role="cell" style={tone(project.slug)} className={yes ? "matrix-dot is-used" : "matrix-dot"}><span className="visually-hidden">{yes ? "Used" : "Not used"}</span></span>;
+                })}
+            </div>
+          ))}
         </div>
-      )}
+      ))}
     </div>
   );
 }
 
 function Home() {
-  const featured = projects.filter((project) => project.featured);
-  const more = projects.filter((project) => !project.featured);
   useReveal();
   return (
     <>
@@ -205,7 +247,9 @@ function Home() {
             <h2 data-reveal>Each project ends in a decision</h2>
             <p className="lead">Six I built on my own, and one with a team. All use public or synthetic data, never an employer’s.</p>
           </div>
-          <Work items={featured} />
+        </div>
+        <Work />
+        <div className="container">
           <h3 className="more-heading">More projects</h3>
           <ul className="more-list">
             {more.map((project) => (
@@ -227,22 +271,14 @@ function Home() {
       <section className="section skills" id="skills">
         <div className="container">
           <h2 data-reveal>Tools and methods</h2>
-          <div className="skill-groups">
-            {skills.map(([title, items]) => (
-              <div key={title}>
-                <h3>{title}</h3>
-                <dl>{items.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
-              </div>
-            ))}
-          </div>
+          <Skills />
         </div>
       </section>
 
       <section className="section about" id="about">
         <div className="container about-grid">
-          <img className="portrait" src={asset("pic.jpeg")} alt="Tanzeel Aftab" width="1113" height="1391" loading="lazy" />
+          <h2 data-reveal>From reporting the metric to building what’s behind it</h2>
           <div>
-            <h2 data-reveal>From reporting the metric to building what’s behind it</h2>
             <p>I’m an operations-focused analyst. My projects go past the dashboard: checking whether the data can be trusted, testing what would change the result, and saying plainly where the evidence is weak.</p>
             <dl className="education">
               <div><dt>MCA</dt><dd>Islamic University of Science and Technology, 2024 to 2026, alongside full-time work</dd></div>
