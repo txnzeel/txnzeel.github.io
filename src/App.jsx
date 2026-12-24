@@ -24,9 +24,9 @@ const sectionIds = sections.map(([id]) => id);
 // Work history and figures match Resume.pdf. The agent and contact counts describe
 // what the reporting covered, not people managed.
 const results = [
-  ["~1,800", "agents covered by the hourly reporting I produced, across 27 routing profiles and ~40K contacts a day. It tracked service level, handling time, shrinkage and occupancy."],
-  ["5 to 10 min", "of manual work replaced in every reporting cycle, 9 to 10 cycles a shift, by automating the download, merge and checks in Python. It also removed duplicate agent-hour records."],
-  ["1 column", "was behind a failure that had stopped automated performance callouts for almost a day: an extra icon the reporting bots could not parse. I traced it and fixed it."],
+  ["Hourly reporting covering ~1,800 agents", "It spanned 27 routing profiles and ~40K contacts a day, and tracked service level, handling time, shrinkage and occupancy."],
+  ["Manual report building, automated in Python", "The script handles the download, merge and checks. It replaced 5 to 10 minutes of work in every cycle, 9 to 10 cycles a shift, and removed duplicate agent-hour records."],
+  ["Broken performance callouts, traced and fixed", "The automated callouts had been down for almost a day. The cause was one column, with an extra icon the reporting bots could not parse."],
 ];
 
 // The last item lists the projects that use the skill, or says where else it was used.
@@ -236,7 +236,7 @@ function Home() {
             </div>
           </div>
           <dl className="results">
-            {results.map(([figure, text]) => <div key={figure} data-reveal><dt>{figure}</dt><dd>{text}</dd></div>)}
+            {results.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
           </dl>
         </div>
       </section>
