@@ -235,7 +235,7 @@ function Home() {
             <li>
               <p className="job-when">January 2025 to December 2026</p>
               <div>
-                <h3>Data Analyst, Everise (via Tibil Solutions)</h3>
+                <h3>Data Analyst, <span className="job-company">Everise (via Tibil Solutions)</span></h3>
                 <p>I loaded agent activity data from AWS into the warehouse behind the reports, checked it before it reached leadership, and gave team leads the exceptions to act on.</p>
                 <dl className="results">
                   {results.map(([title, text, slug]) => <div key={title}><dt>{title}</dt><dd>{text}{slug && <a className="text-link" href={`#/project/${slug}`}>Read the case study</a>}</dd></div>)}
@@ -245,7 +245,7 @@ function Home() {
             <li>
               <p className="job-when">2024</p>
               <div>
-                <h3>Web and Analytics Manager, ONCABS</h3>
+                <h3>Web and Analytics Manager, <span className="job-company">ONCABS</span></h3>
                 <p>Site and campaign reporting in Google Analytics and Excel.</p>
               </div>
             </li>

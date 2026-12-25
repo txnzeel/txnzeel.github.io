@@ -391,6 +391,13 @@ a:hover { text-decoration-color: var(--color-accent); }
   .site-header nav .nav-resume { justify-content: center; min-height: 52px; margin-top: var(--space-lg); font-size: var(--text-md); font-weight: 500; }
   .jobs > li, .project, .about-grid, .contact > .container, .case-evidence > .container, .case-story, .solution, .results, .capabilities dl, .case-intro, .more-list, .more-list li:first-child a { grid-template-columns: minmax(0, 1fr); }
   .project { gap: var(--space-xl); }
+  /* Stacked, the coloured result bars read as section breaks, so each job gets its own panel and the bars go quiet. */
+  .jobs { display: grid; gap: var(--space-lg); }
+  .jobs > li, .jobs > li:last-child { margin-inline: calc(-1 * var(--space-sm)); padding: var(--space-lg) var(--space-md); border-top: 4px solid var(--color-accent); background: var(--color-paper-2); }
+  .jobs > li:nth-child(2) { border-color: var(--color-accent-2); }
+  .jobs h3 { font-size: var(--text-xl); }
+  .job-company { display: block; }
+  .results > div, .results > div:nth-child(n) { border-top: 1px solid var(--color-rule-2); }
   .scene .project-short, .project-facts { display: none; }
   .scene-panel { padding-block: calc(var(--space-2xl) + var(--space-lg)) var(--space-md); }
   .scene-panel > .container { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-lg); }
@@ -400,6 +407,8 @@ a:hover { text-decoration-color: var(--color-accent); }
   /* The chart sits under the text here, so the dots fade while the next text passes over them. */
   .scene-canvas canvas { transition: opacity var(--dur-long) var(--ease-out); }
   .scene-canvas canvas[data-between="true"] { opacity: 0.22; }
+  /* Scrolling back up, the charts swap while hidden and return already drawn. */
+  .scene-canvas canvas[data-between="back"] { opacity: 0; transition-duration: var(--dur-micro); }
   .scene-plot { margin-block: var(--space-xs); }
   .scene-label { font-size: var(--text-xs); }
   .scene-label strong { font-size: var(--text-xl); }

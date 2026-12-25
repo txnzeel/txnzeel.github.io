@@ -110,29 +110,43 @@ export function DotScenes({ items, tone, onFail, children }) {
     let speed = 0;
     let goal = 0;
     let end = 0;
+    let scrolled = window.scrollY;
+    let up = false;
+    let stale = false; // a jump that still has to be drawn
+    const stacked = window.matchMedia("(max-width: 60rem)");
 
     // Scrolling only picks the shape to head for. Marks are set when they change, not every frame.
     const aim = () => {
       const tops = articles.map((article) => article.getBoundingClientRect().top);
       const i = tops.findLastIndex((top) => top <= height * 0.75);
       const through = i < 0 ? 0 : -tops[i] / (articles[i].offsetHeight - height);
-      goal = i < 0 ? 0 : i * 2 + (through > 0.3 ? 2 : 1);
+      if (window.scrollY !== scrolled) up = window.scrollY < scrolled;
+      scrolled = window.scrollY;
+      // On a phone a finished chart stays finished on the way back up. The dots only move going down.
+      const still = stacked.matches;
+      const held = still && goal >= Math.max(i, 0) * 2 + 2;
+      const formed = through > 0.3 || held;
+      const leaving = i < 0 && held && tops[0] < height; // the first chart, sliding off the bottom
+      goal = i < 0 && !leaving ? 0 : Math.max(i, 0) * 2 + (formed ? 2 : 1);
       articles.forEach((article, n) => {
-        const step = n < i || (n === i && through > 0.3) ? "1" : "0";
-        const on = String(n === i && tops[n] < height * 0.3 && !(tops[n + 1] < height * 0.98));
+        const step = n < i || (n === i && formed) || (n === 0 && leaving) || (still && up && tops[n] < height && article.dataset.step === "1") ? "1" : "0";
+        const on = String((n === 0 && leaving) || (n === i && tops[n] < height * 0.3 && !(tops[n + 1] < height * 0.98)));
         if (article.dataset.step !== step) article.dataset.step = step;
         if (article.dataset.on !== on) article.dataset.on = on;
       });
-      const between = String(tops.some((top) => top > height * 0.12 && top < height * 0.9));
+      const passing = !leaving && tops.some((top, n) => top > height * 0.12 && top < height * 0.9 && !(n === 0 && held));
+      const between = passing && still && up ? "back" : String(passing);
       if (canvas.current.dataset.between !== between) canvas.current.dataset.between = between;
       const seen = tops[0] < height && tops.at(-1) + articles.at(-1).offsetHeight > 0;
       if (at === null || !seen) [at, speed] = [goal, 0];
+      else if (still && goal < at && up) [at, speed, stale] = [goal, 0, true];
       return seen;
     };
 
     // A spring with no bounce carries the dots there in its own time, and can change its mind halfway.
     const tick = (now) => {
       frame = 0;
+      stale = false;
       const passed = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
       last = now;
       for (let k = 0; k < 4; k++) {
@@ -148,7 +162,7 @@ export function DotScenes({ items, tone, onFail, children }) {
     };
     const queue = () => {
       if (!height) return; // not measured yet
-      if (aim() && !frame && at !== goal) frame = requestAnimationFrame(tick);
+      if (aim() && !frame && (stale || at !== goal)) frame = requestAnimationFrame(tick);
     };
 
     const measure = () => {
