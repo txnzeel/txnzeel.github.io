@@ -345,7 +345,7 @@ function ProjectPage({ project }) {
               <p className="lead">{project.short}</p>
               {project.role && <p className="case-role"><strong>My part:</strong> {project.role}</p>}
               <div className="actions">
-                {project.live && <a className="button primary" href={project.live} target="_blank" rel="noreferrer">Open live demo</a>}
+                {project.live && <a className="button primary" href={project.live} target="_blank" rel="noreferrer">{project.dashboards ? "Try the calculator" : "Open live demo"}</a>}
                 {project.dashboards && <a className="button" href={project.dashboards} target="_blank" rel="noreferrer">Open dashboards</a>}
                 <a className={project.live ? "button" : "button primary"} href={project.github} target="_blank" rel="noreferrer">View code on GitHub</a>
               </div>
