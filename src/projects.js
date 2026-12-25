@@ -14,7 +14,8 @@ export const projects = [
     metricLabel: "paid agent-hours",
     github: "https://github.com/txnzeel/workforce-planning-engine",
     live: "https://txnzeel.github.io/demos/workforce-planner/",
-    tags: ["SQL", "DuckDB", "Python", "Gradient boosting", "Erlang A", "Integer programming", "Monte Carlo", "Power BI model"],
+    dashboards: "https://txnzeel.github.io/demos/workforce-planner/dashboard/index.html",
+    tags: ["SQL", "DuckDB", "Python", "Gradient boosting", "Erlang A", "Integer programming", "Monte Carlo", "Power BI model", "Process mapping", "Requirements"],
     stats: [
       ["−20.4%", "paid agent-hours vs current method"],
       ["₹9.9L", "monthly saving at ₹160/agent-hour"],
@@ -28,11 +29,12 @@ export const projects = [
       method: "From call history to a tested roster"
     },
     problem: "In this simulation, the centre spent ₹48L a month on agents and still missed its 80/20 service level at peak hours. Its roster used two fixed shifts sized by rule of thumb and Erlang C, which assumes no caller ever hangs up. SQL on the call history showed the contradiction: 81–86% of half-hours carried at least two idle agents, yet Billing missed target at 17:00 in up to two-thirds of weeks, exactly when the morning shift left during the evening peak.",
-    solution: ["Diagnosed 300k calls of history with five DuckDB SQL queries: weekly KPIs, where service breaks, staffing gap against what actually arrived, and holiday and campaign impact.", "Backtested three forecasting models on four held-out weeks and chose the best per queue (13.9–21.3% half-hourly WAPE), then modelled forecast error at day and interval level.", "Converted forecasts into agents with Erlang A, a staffing formula that allows for callers who hang up, solved exactly and validated against a discrete-event simulation; Erlang C would have asked for 9.5% more.", "Built the weekly roster as an integer programme over shift starts, 9h and 4.5h shifts and consecutive days off, then stress-tested 12 plans across 1,000 simulated weeks of demand and absence to pick the cheapest with a 90%+ chance of meeting target every day."],
+    solution: ["Diagnosed 300k calls of history with five DuckDB SQL queries: weekly KPIs, where service breaks, staffing gap against what actually arrived, and holiday and campaign impact.", "Backtested three forecasting models on four held-out weeks and chose the best per queue (13.9–21.3% half-hourly WAPE), then modelled forecast error at day and interval level.", "Converted forecasts into agents with Erlang A, a staffing formula that allows for callers who hang up, solved exactly and validated against a discrete-event simulation; Erlang C would have asked for 9.5% more.", "Built the weekly roster as an integer programme over shift starts, 9h and 4.5h shifts and consecutive days off, then stress-tested 12 plans across 1,000 simulated weeks of demand and absence to pick the cheapest with a 90%+ chance of meeting target every day.", "Documented it as a business analyst would: as-is and to-be processes, data flow and data model, a fit-gap, RACI and risk register, and requirements traced to acceptance checks. These were written after the analysis was built, and the pilot plan is a proposal."],
     capabilities: [
       ["Forecasting with known error", "Per-queue model selection from rolling backtests, with error split into day and interval components so plans carry an explicit risk level."],
       ["Staffing and rostering", "Erlang A requirements, shrinkage, and an optimised tour schedule that follows the demand curve instead of fixed shifts."],
-      ["SQL and BI layer", "DuckDB diagnosis queries and a Power BI-ready star schema (fact_interval with date, queue and time dimensions)."]
+      ["SQL and BI layer", "DuckDB diagnosis queries and a Power BI-ready star schema (fact_interval with date, queue and time dimensions)."],
+      ["Business analysis", "Process maps, requirements, traceability and five dashboard pages that lead from the problem to a decision."]
     ],
     lead: ["workforce/missed", "Billing breaks most at 17:00", "Share of weeks that missed the 80/20 target, by half-hour"],
     images: [
