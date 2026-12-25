@@ -15,7 +15,9 @@ The locked system. Every page shares it. Change it on purpose; the file is the r
 - A five-step scale (`scale-1` blue, aqua, lime, amber, `scale-5` coral) that colours the hero by height
 - Each project owns one colour (`tone-<slug>`): its charts, graphics, screenshot frame and link band use it, with dark ink on top
 - Colour floods: each project scene and case-study opening fills with its own tone; the footer is cream with solid bells
-- Mona Sans throughout: weight 300 at 125% width for headings, 400 and 500 for text
+- Mona Sans throughout: weight 500 at 112.5% width for headings, 400 and 500 for text
+- Type stays modest: only the hero passes 50px, section headings stop at 34px, body is 16px. Size is not a way to fill a screen
+- The page is 1264px wide at most, with 80px between sections. No half of a screen sits empty: pair a heading with its content, or stack them closely
 - Square corners, hairline rules, no shadows, no blur
 
 ## Controls

@@ -5,6 +5,8 @@ import { DotScenes } from "./DotScenes.jsx";
 import { Graphic } from "./graphics.jsx";
 import HeroField from "./HeroField.jsx";
 import { projects } from "./projects.js";
+import HourlyMerge from "./HourlyMerge.jsx";
+import { WORK_CASE } from "./workCase.js";
 import { goBackToProjects, goHome, useActiveSection, useRoute } from "./router.js";
 import "./App.css";
 
@@ -25,7 +27,7 @@ const sectionIds = sections.map(([id]) => id);
 // what the reporting covered, not people managed.
 const results = [
   ["Hourly reporting covering ~1,800 agents", "It spanned 27 routing profiles and ~40K contacts a day, and tracked service level, handling time, shrinkage and occupancy."],
-  ["Manual report building, automated in Python", "The script handles the download, merge and checks. It replaced 5 to 10 minutes of work in every cycle, 9 to 10 cycles a shift, and removed duplicate agent-hour records."],
+  ["Hourly file merging, automated in Python", "The script joins the files and removes duplicate agent-hour records. It replaced 5 to 10 minutes of manual work in every cycle, 9 to 10 cycles a shift.", WORK_CASE.slug],
   ["Broken performance callouts, traced and fixed", "The automated callouts had been down for almost a day. The cause was one column, with an extra icon the reporting bots could not parse."],
 ];
 
@@ -96,7 +98,7 @@ function useScenes() {
   return room;
 }
 
-function Header({ onHome }) {
+function Header({ onHome, within }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
   const active = useActiveSection(sectionIds, onHome);
@@ -132,7 +134,7 @@ function Header({ onHome }) {
       </button>
       <nav id="site-nav" className={open ? "open" : ""} aria-label="Main">
         {sections.map(([id, label]) => (
-          <a key={id} href={`#/?section=${id}`} aria-current={active === id || (!onHome && id === "projects") ? "true" : undefined} onClick={(event) => go(event, id)}>{label}</a>
+          <a key={id} href={`#/?section=${id}`} aria-current={active === id || id === within ? "true" : undefined} onClick={(event) => go(event, id)}>{label}</a>
         ))}
         <a className="nav-resume" href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf" aria-label="Download résumé">Résumé</a>
       </nav>
@@ -144,12 +146,13 @@ function Header({ onHome }) {
 const tone = (slug) => ({ "--tone": `var(--tone-${slug})` });
 const stageChart = (slug) => (slug === "workforce-planning" ? "roster-cost" : slug);
 
-function ProjectCopy({ project, first }) {
+function ProjectCopy({ project }) {
   return (
     <div className="project-copy">
       <h3 data-title={project.slug}><a href={`#/project/${project.slug}`}>{project.title}</a></h3>
       <p className="finding">{project.finding}</p>
-      {first && <p className="project-short">{project.short}</p>}
+      <p className="project-short">{project.short}</p>
+      <dl className="project-facts">{project.stats.slice(0, 3).map(([figure, label]) => <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>)}</dl>
       <div className="project-links">
         <a href={`#/project/${project.slug}`} aria-label={`Case study: ${project.title}`}>Case study</a>
         {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Live demo: ${project.title} (opens in a new tab)`}>Live demo</a>}
@@ -171,9 +174,9 @@ function Work() {
   }
   return (
     <div className="container work">
-      {featured.map((project, i) => (
+      {featured.map((project) => (
         <article key={project.slug} className="project" style={tone(project.slug)}>
-          <ProjectCopy project={project} first={i === 0} />
+          <ProjectCopy project={project} />
           <Evidence slug={stageChart(project.slug)} />
         </article>
       ))}
@@ -191,7 +194,7 @@ function Skills() {
       {skills.map(([title, items]) => (
         <div key={title} role="rowgroup" className="matrix-group">
           <h3>{title}</h3>
-          {items.map(([name, detail, used]) => (
+          <div role="presentation">{items.map(([name, detail, used]) => (
             <div key={name} className="matrix-row" role="row">
               <span role="rowheader" className="matrix-skill"><strong>{name}</strong><span>{detail}</span></span>
               {typeof used === "string"
@@ -201,7 +204,7 @@ function Skills() {
                   return <span key={project.slug} role="cell" style={tone(project.slug)} className={yes ? "matrix-dot is-used" : "matrix-dot"}><span className="visually-hidden">{yes ? "Used" : "Not used"}</span></span>;
                 })}
             </div>
-          ))}
+          ))}</div>
         </div>
       ))}
     </div>
@@ -226,18 +229,27 @@ function Home() {
 
       <section className="section experience" id="experience">
         <div className="container">
-          <p className="statement" data-reveal>I find out why a KPI moved, then build the forecast, experiment or retention analysis that decides what to do next.</p>
-          <div className="experience-head">
-            <h2 data-reveal>Two years of live contact-centre reporting</h2>
-            <div className="roles">
-              <p><strong>Data Analyst, Everise</strong> (via Tibil Solutions)<br />January 2025 to December 2026</p>
-              <p>I loaded agent activity data from AWS into the warehouse behind the reports, checked it before it reached leadership, and gave team leads the exceptions to act on.</p>
-              <p><strong>Web and Analytics Manager, ONCABS</strong><br />2024. Site and campaign reporting in Google Analytics and Excel.</p>
-            </div>
-          </div>
-          <dl className="results">
-            {results.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
-          </dl>
+          <h2 data-reveal>Two years of live contact-centre reporting</h2>
+          <p className="statement">I find out why a KPI moved, then build the forecast, experiment or retention analysis that decides what to do next.</p>
+          <ol className="jobs">
+            <li>
+              <p className="job-when">January 2025 to December 2026</p>
+              <div>
+                <h3>Data Analyst, Everise (via Tibil Solutions)</h3>
+                <p>I loaded agent activity data from AWS into the warehouse behind the reports, checked it before it reached leadership, and gave team leads the exceptions to act on.</p>
+                <dl className="results">
+                  {results.map(([title, text, slug]) => <div key={title}><dt>{title}</dt><dd>{text}{slug && <a className="text-link" href={`#/project/${slug}`}>Read the case study</a>}</dd></div>)}
+                </dl>
+              </div>
+            </li>
+            <li>
+              <p className="job-when">2024</p>
+              <div>
+                <h3>Web and Analytics Manager, ONCABS</h3>
+                <p>Site and campaign reporting in Google Analytics and Excel.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -277,16 +289,16 @@ function Home() {
 
       <section className="section about" id="about">
         <div className="container about-grid">
-          <h2 data-reveal>From reporting the metric to building what’s behind it</h2>
           <div>
+            <h2 data-reveal>From reporting the metric to building what’s behind it</h2>
             <p>I’m an operations-focused analyst. My projects go past the dashboard: checking whether the data can be trusted, testing what would change the result, and saying plainly where the evidence is weak.</p>
-            <dl className="education">
+            <a className="text-link" href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Download résumé</a>
+          </div>
+          <dl className="education">
               <div><dt>MCA</dt><dd>Islamic University of Science and Technology, 2024 to 2026, alongside full-time work</dd></div>
               <div><dt>BCA</dt><dd>Islamia College of Science and Commerce, 2020 to 2023</dd></div>
               <div><dt>Certificates</dt><dd>Google Advanced Data Analytics, Microsoft Data Visualization with Power BI</dd></div>
-            </dl>
-            <a className="text-link" href={asset("Resume.pdf")} download="Tanzeel_Aftab_Resume.pdf">Download résumé</a>
-          </div>
+          </dl>
         </div>
       </section>
     </>
@@ -325,10 +337,10 @@ function ProjectPage({ project }) {
     <>
       <section className="case-hero" style={tone(project.slug)}>
         <div className="container">
-          <a className="back-link" href="#/" onClick={goBackToProjects}>All projects</a>
-          <h1 data-title={project.slug}>{project.title}</h1>
           <div className="case-intro">
             <div>
+              <a className="back-link" href="#/" onClick={goBackToProjects}>All projects</a>
+              <h1 data-title={project.slug}>{project.title}</h1>
               {project.finding && <p className="case-finding">{project.finding}</p>}
               <p className="lead">{project.short}</p>
               {project.role && <p className="case-role"><strong>My part:</strong> {project.role}</p>}
@@ -400,10 +412,12 @@ function Contact() {
   return (
     <footer className="contact" id="contact">
       <div className="container">
-        <h2>Hiring an analyst?<br />Let’s talk.</h2>
-        <a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        <div className="contact-foot">
+        <div>
+          <h2>Hiring an analyst? Let’s talk.</h2>
           <p>I’m based in Bengaluru and available now for product, operations and CX analyst roles across India.</p>
+        </div>
+        <div>
+          <a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <div className="socials">
             <a href="https://www.linkedin.com/in/txnzeel/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://github.com/txnzeel" target="_blank" rel="noreferrer">GitHub</a>
@@ -420,8 +434,9 @@ function Contact() {
 export default function App() {
   const route = useRoute();
   const onHome = route.type === "home";
+  const work = !onHome && route.slug === WORK_CASE.slug;
   const project = onHome ? null : projects.find((item) => item.slug === route.slug);
-  const title = onHome ? HOME_TITLE : `${project ? project.title : "Project not found"} | Tanzeel Aftab`;
+  const title = onHome ? HOME_TITLE : `${(work ? WORK_CASE : project)?.title ?? "Project not found"} | Tanzeel Aftab`;
 
   useEffect(() => {
     document.title = title;
@@ -429,11 +444,12 @@ export default function App() {
 
   let page = <NotFound />;
   if (onHome) page = <Home />;
+  else if (work) page = <div style={tone(WORK_CASE.slug)}><HourlyMerge asset={asset} onBack={(event) => goHome(event, "experience")} /></div>;
   else if (project) page = <ProjectPage project={project} />;
 
   return (
     <>
-      <Header onHome={onHome} />
+      <Header onHome={onHome} within={onHome ? null : work ? "experience" : "projects"} />
       <main id="main" tabIndex={-1}>{page}</main>
       <Contact />
     </>
